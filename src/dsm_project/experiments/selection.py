@@ -242,8 +242,17 @@ def open_final_test(
     config: ProjectConfig,
     selections: dict[str, Selection],
     report_path: str | Path,
+    predictions_path: str | Path | None = None,
+    *,
+    interval_level: float = 0.9,
 ) -> dict[str, Any]:
     """Fit each selected model on all development rows and score 2010 once.
+
+    For regression, the report also gives the final-test coverage of the
+    product's price interval: development out-of-fold log-residual quantiles
+    at ``interval_level``, applied to the 2010 predictions. Row-level
+    predictions go to ``predictions_path``, which should be git-ignored
+    because it contains sale prices from the raw data.
 
     Raises
     ------
@@ -265,13 +274,14 @@ def open_final_test(
         "final_test_years": [int(v) for v in config.split["final_test_values"]],
         "tasks": {},
     }
+    rows = final[[dataset.identifier, "yr_sold", "neighborhood_group"]].copy()
     for task_name, selection in selections.items():
         task = dataset.tasks[task_name]
         fit_predict = selection.candidate.fit_predict(dataset)
         output = np.asarray(fit_predict(development, final), dtype=float)
         observed = final[task.target_column].to_numpy()
         baseline = _final_baseline(task_name, development, final)
-        report["tasks"][task_name] = {
+        entry = {
             "selected": selection.candidate.label,
             "metrics": task_scores(task_name, observed, output),
             "intervals_95": bootstrap_interval(observed, output, task_name),
@@ -280,9 +290,50 @@ def open_final_test(
             "slices": slice_report(final, observed, output, task_name),
         }
         del baseline["output"]
+        if task_name == "regression" and selection.candidate.log_target:
+            entry["price_interval"] = _interval_coverage(
+                dataset, config, selection.candidate, observed, output, interval_level
+            )
+        report["tasks"][task_name] = entry
+        rows[f"{task_name}_observed"] = observed
+        rows[f"{task_name}_predicted"] = output
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
+    if predictions_path is not None:
+        Path(predictions_path).parent.mkdir(parents=True, exist_ok=True)
+        rows.to_csv(predictions_path, index=False)
     return report
+
+
+def _interval_coverage(
+    dataset: ProjectDataset,
+    config: ProjectConfig,
+    candidate: Candidate,
+    observed: np.ndarray,
+    output: np.ndarray,
+    level: float,
+) -> dict[str, float]:
+    """Calibrate on development out-of-fold residuals; measure 2010 coverage."""
+
+    _, held_out = cross_validate_with_predictions(
+        dataset,
+        config,
+        task_name="regression",
+        fit_predict=candidate.fit_predict(dataset),
+    )
+    development = time_partition(dataset.observations, config).development
+    residuals = np.log(development["sale_price"].to_numpy(float)) - np.log(held_out)
+    tail = (1.0 - level) / 2.0
+    low, high = np.quantile(residuals, [tail, 1.0 - tail])
+    inside = (observed >= output * np.exp(low)) & (observed <= output * np.exp(high))
+    return {
+        "nominal_level": level,
+        "log_quantiles": [float(low), float(high)],
+        "development_coverage": float(
+            np.mean((residuals >= low) & (residuals <= high))
+        ),
+        "final_test_coverage": float(inside.mean()),
+    }
 
 
 def _final_baseline(

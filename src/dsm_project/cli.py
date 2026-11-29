@@ -76,7 +76,11 @@ def run_selection(config_path: str, reports: Path) -> dict[str, object]:
     return summary
 
 
-def run_final_test(config_path: str, reports: Path) -> dict[str, object]:
+def run_final_test(
+    config_path: str,
+    reports: Path,
+    predictions: Path = Path("artifacts") / "final_test" / "predictions.csv",
+) -> dict[str, object]:
     """Score the recorded selections on the sealed final test exactly once."""
 
     config = load_config(config_path)
@@ -86,7 +90,13 @@ def run_final_test(config_path: str, reports: Path) -> dict[str, object]:
         task: Selection(task, Candidate(**entry["candidate"]), entry["best_mean"], None)
         for task, entry in recorded.items()
     }
-    report = open_final_test(dataset, config, selections, reports / "final_test.json")
+    report = open_final_test(
+        dataset,
+        config,
+        selections,
+        reports / "final_test.json",
+        predictions_path=predictions,
+    )
     for task, entry in report["tasks"].items():
         print(task, entry["selected"], json.dumps(entry["metrics"]))
     return report

@@ -86,7 +86,9 @@ def test_selection_then_final_test_opens_exactly_once(tmp_path) -> None:
         table.columns
     )
 
-    report = run_final_test(str(FIXTURE), tmp_path)
+    predictions = tmp_path / "predictions.csv"
+    report = run_final_test(str(FIXTURE), tmp_path, predictions)
+    assert len(pd.read_csv(predictions)) == report["final_test_rows"]
     dataset = load_project_dataset(load_config(FIXTURE))
     final_rows = int(dataset.observations["yr_sold"].isin([2010]).sum())
     assert report["final_test_rows"] == final_rows
@@ -94,7 +96,11 @@ def test_selection_then_final_test_opens_exactly_once(tmp_path) -> None:
     assert regression["selected"] == summary["regression"]["selected"]
     assert {"rmse", "mae"} <= set(regression["metrics"])
     assert {row["slice"] for row in regression["slices"]} >= {"price_tier"}
+    coverage = regression["price_interval"]
+    assert coverage["nominal_level"] == 0.9
+    assert 0.0 <= coverage["final_test_coverage"] <= 1.0
+    assert coverage["development_coverage"] == pytest.approx(0.9, abs=0.05)
     assert json.loads((tmp_path / "final_test.json").read_text())["tasks"]
 
     with pytest.raises(FileExistsError, match="already opened"):
-        run_final_test(str(FIXTURE), tmp_path)
+        run_final_test(str(FIXTURE), tmp_path, predictions)
