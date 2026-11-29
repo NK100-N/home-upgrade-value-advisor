@@ -33,3 +33,31 @@ test_fraction = 0.25
 time_column = "yr_sold"
 final_test_values = [2010]
 cv_folds = 5
+
+# Small candidate grids so CI exercises the selection path quickly.
+
+[[candidates.regression]]
+family = "ridge"
+algorithm = "ridge_regression"
+complexity = 1
+log_target = true
+grid = { alpha = [1.0, 10.0] }
+
+[[candidates.regression]]
+family = "decision_tree"
+algorithm = "decision_tree_regressor"
+complexity = 3
+log_target = true
+grid = { max_depth = [3] }
+
+[[candidates.classification]]
+family = "logistic"
+algorithm = "logistic_regression"
+complexity = 1
+grid = { alpha = [1.0] }
+
+[[candidates.classification]]
+family = "knn"
+algorithm = "knn_classifier"
+complexity = 2
+grid = { n_neighbors = [5] }

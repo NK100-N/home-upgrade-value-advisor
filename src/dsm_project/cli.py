@@ -17,6 +17,12 @@ from dsm_project.experiments import (
     run_clustering_example,
     run_pca_example,
 )
+from dsm_project.experiments.selection import (
+    Candidate,
+    Selection,
+    open_final_test,
+    select,
+)
 from dsm_project.monitoring import configure_logging
 from dsm_project.service import create_app
 
@@ -50,6 +56,42 @@ def verify(config_path: str) -> dict[str, object]:
     }
 
 
+def run_selection(config_path: str, reports: Path) -> dict[str, object]:
+    """Select one candidate per supervised task and write the evidence."""
+
+    config = load_config(config_path)
+    dataset = load_project_dataset(config)
+    reports.mkdir(parents=True, exist_ok=True)
+    summary = {}
+    for task_name in ("regression", "classification"):
+        selection, _ = select(dataset, config, task_name)
+        table = selection.table.round(5)
+        table.to_csv(reports / f"candidates_{task_name}.csv", index=False)
+        summary[task_name] = selection.to_dict()
+        print(f"[{task_name}] selected {selection.candidate.label}")
+        print(table.to_string(index=False))
+    (reports / "selection.json").write_text(
+        json.dumps(summary, indent=2, sort_keys=True) + "\n"
+    )
+    return summary
+
+
+def run_final_test(config_path: str, reports: Path) -> dict[str, object]:
+    """Score the recorded selections on the sealed final test exactly once."""
+
+    config = load_config(config_path)
+    dataset = load_project_dataset(config)
+    recorded = json.loads((reports / "selection.json").read_text())
+    selections = {
+        task: Selection(task, Candidate(**entry["candidate"]), entry["best_mean"], None)
+        for task, entry in recorded.items()
+    }
+    report = open_final_test(dataset, config, selections, reports / "final_test.json")
+    for task, entry in report["tasks"].items():
+        print(task, entry["selected"], json.dumps(entry["metrics"]))
+    return report
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="dsm-project")
     parser.add_argument("--config", default="configs/example.toml")
@@ -58,7 +100,15 @@ def build_parser() -> argparse.ArgumentParser:
     commands.add_parser(
         "baselines", help="cross-validate baselines on development rows only"
     )
-    train =commands.add_parser("train-example", help="write an example model bundle")
+    choose = commands.add_parser(
+        "select", help="cross-validate candidates and apply the selection rule"
+    )
+    choose.add_argument("--reports", default="reports")
+    final = commands.add_parser(
+        "final-test", help="open the sealed final test once for the selected models"
+    )
+    final.add_argument("--reports", default="reports")
+    train = commands.add_parser("train-example", help="write an example model bundle")
     train.add_argument("--model", default="logistic_regression")
     train.add_argument("--output", default="artifacts/example-classifier")
     serve = commands.add_parser("serve", help="serve an approved model bundle")
@@ -80,6 +130,12 @@ def main() -> None:
         config = load_config(arguments.config)
         report = baseline_report(load_project_dataset(config), config)
         print(report.dropna(axis=1, how="all").round(4).to_string(index=False))
+        return
+    if arguments.command == "select":
+        run_selection(arguments.config, Path(arguments.reports))
+        return
+    if arguments.command == "final-test":
+        run_final_test(arguments.config, Path(arguments.reports))
         return
     if arguments.command == "train-example":
         config = load_config(arguments.config)

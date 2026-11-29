@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import tomllib
 from dataclasses import dataclass
+from dataclasses import field as dataclass_field
 from pathlib import Path
 from typing import Any
 
@@ -17,6 +18,8 @@ class ProjectConfig:
     dataset: dict[str, Any]
     tasks: dict[str, dict[str, Any]]
     split: dict[str, Any]
+    # Optional [[candidates.<task>]] model grids for selection.
+    candidates: dict[str, list[dict[str, Any]]] = dataclass_field(default_factory=dict)
 
     @property
     def root(self) -> Path:
@@ -67,4 +70,8 @@ def load_config(path: str | Path = "configs/example.toml") -> ProjectConfig:
         dataset=dict(document["dataset"]),
         tasks={name: dict(value) for name, value in document["tasks"].items()},
         split=dict(document["split"]),
+        candidates={
+            name: [dict(entry) for entry in entries]
+            for name, entries in document.get("candidates", {}).items()
+        },
     )

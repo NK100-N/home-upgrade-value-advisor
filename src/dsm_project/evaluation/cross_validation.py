@@ -15,6 +15,7 @@ from sklearn.metrics import (
     balanced_accuracy_score,
     brier_score_loss,
     mean_absolute_error,
+    roc_auc_score,
     root_mean_squared_error,
 )
 
@@ -64,29 +65,65 @@ def cross_validate(
     (classification) for the validation rows.
     """
 
+    folds, _ = cross_validate_with_predictions(
+        dataset, config, task_name=task_name, fit_predict=fit_predict
+    )
+    return folds
+
+
+def classification_scores(observed: Any, probability: Any) -> dict[str, float]:
+    """Return threshold, ranking, and calibration scores for P(y = 1)."""
+
+    observed = np.asarray(observed)
+    probability = np.asarray(probability, dtype=float)
+    scores = {
+        "balanced_accuracy": float(
+            balanced_accuracy_score(observed, probability >= 0.5)
+        ),
+        "brier": float(brier_score_loss(observed, probability)),
+    }
+    if np.unique(observed).size == 2:
+        scores["roc_auc"] = float(roc_auc_score(observed, probability))
+    return scores
+
+
+def task_scores(task_name: str, observed: Any, output: Any) -> dict[str, float]:
+    """Dispatch to the regression or classification scores."""
+
+    if task_name == "regression":
+        return regression_scores(observed, output)
+    return classification_scores(observed, output)
+
+
+def cross_validate_with_predictions(
+    dataset: ProjectDataset,
+    config: ProjectConfig,
+    *,
+    task_name: str,
+    fit_predict: FoldPredictor,
+) -> tuple[pd.DataFrame, NDArray[np.float64]]:
+    """Return fold scores and out-of-fold predictions for development rows.
+
+    Prediction ``i`` comes from the model that did not see development row
+    ``i`` (rows in their development order). These held-out predictions are
+    what prediction intervals are calibrated on.
+    """
+
     task = dataset.tasks[task_name]
     if task.target_column is None:
         raise ValueError("cross_validate requires a supervised task")
     development = time_partition(dataset.observations, config).development
     development = development.reset_index(drop=True)
+    held_out = np.full(len(development), np.nan)
     rows = []
     for fold, (train_index, valid_index) in enumerate(_folds(config, len(development))):
         train = development.iloc[train_index]
         valid = development.iloc[valid_index]
-        output = np.asarray(fit_predict(train, valid))
+        output = np.asarray(fit_predict(train, valid), dtype=float)
+        held_out[valid_index] = output
         observed = valid[task.target_column].to_numpy()
-        if task_name == "regression":
-            scores = regression_scores(observed, output)
-        else:
-            probability = output.astype(float)
-            scores = {
-                "balanced_accuracy": float(
-                    balanced_accuracy_score(observed, probability >= 0.5)
-                ),
-                "brier": float(brier_score_loss(observed, probability)),
-            }
-        rows.append({"fold": fold, **scores})
-    return pd.DataFrame(rows)
+        rows.append({"fold": fold, **task_scores(task_name, observed, output)})
+    return pd.DataFrame(rows), held_out
 
 
 def summarize(folds: pd.DataFrame) -> dict[str, float]:
