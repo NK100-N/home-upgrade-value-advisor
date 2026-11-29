@@ -1,0 +1,17 @@
+candidate,family,complexity,balanced_accuracy_mean,balanced_accuracy_std,brier_mean,brier_std,roc_auc_mean,roc_auc_std
+logistic(alpha=0.1),logistic,1,0.85624,0.02115,0.09733,0.0107,0.94069,0.01013
+logistic(alpha=1.0),logistic,1,0.85806,0.0193,0.09693,0.0096,0.94074,0.00977
+logistic(alpha=10.0),logistic,1,0.85369,0.02149,0.10203,0.0078,0.93659,0.00932
+"knn(n_neighbors=5, weights=distance)",knn,2,0.79958,0.01693,0.13954,0.01072,0.88477,0.01784
+"knn(n_neighbors=10, weights=distance)",knn,2,0.79905,0.01545,0.13717,0.00632,0.89286,0.01157
+"knn(n_neighbors=20, weights=distance)",knn,2,0.80018,0.01781,0.14365,0.00377,0.89426,0.00881
+"svm_linear(c=1.0, kernel=linear)",svm_linear,2,0.85564,0.02223,0.09792,0.01113,0.94033,0.01175
+"svm_rbf(c=1.0, kernel=rbf)",svm_rbf,3,0.844,0.02212,0.10502,0.0111,0.93197,0.0135
+"svm_rbf(c=3.0, kernel=rbf)",svm_rbf,3,0.84779,0.01951,0.10309,0.01117,0.93452,0.01283
+"svm_rbf(c=10.0, kernel=rbf)",svm_rbf,3,0.85002,0.02341,0.103,0.01198,0.93396,0.01433
+"decision_tree(max_depth=6, min_samples_leaf=10)",decision_tree,3,0.73035,0.0069,0.18537,0.00975,0.80494,0.01904
+"decision_tree(max_depth=8, min_samples_leaf=10)",decision_tree,3,0.74447,0.02923,0.1882,0.01023,0.80691,0.01532
+"random_forest(min_samples_leaf=1, n_estimators=200, random_state=438)",random_forest,4,0.81411,0.01058,0.13439,0.00463,0.89787,0.01098
+"random_forest(min_samples_leaf=3, n_estimators=200, random_state=438)",random_forest,4,0.80761,0.00791,0.13831,0.00702,0.89244,0.01567
+"gradient_boosting(learning_rate=0.05, max_depth=3, min_samples_leaf=5, n_estimators=300)",gradient_boosting,4,0.82589,0.01702,0.12359,0.00915,0.9084,0.01682
+"gradient_boosting(learning_rate=0.05, max_depth=3, min_samples_leaf=5, n_estimators=600)",gradient_boosting,4,0.84079,0.01235,0.1138,0.00901,0.91919,0.01372

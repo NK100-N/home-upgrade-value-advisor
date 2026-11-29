@@ -1,0 +1,37 @@
+{
+  "classification": {
+    "best_mean": "logistic(alpha=1.0)",
+    "candidate": {
+      "algorithm": "logistic_regression",
+      "complexity": 1,
+      "family": "logistic",
+      "log_target": false,
+      "parameters": {
+        "alpha": 1.0
+      },
+      "task": "classification"
+    },
+    "rule": "simplest candidate within one fold SD of the best mean",
+    "selected": "logistic(alpha=1.0)",
+    "task": "classification"
+  },
+  "regression": {
+    "best_mean": "mlp(alpha=0.3, hidden_layer_sizes=[32])",
+    "candidate": {
+      "algorithm": "gradient_boosting_regressor",
+      "complexity": 4,
+      "family": "gradient_boosting",
+      "log_target": true,
+      "parameters": {
+        "learning_rate": 0.05,
+        "max_depth": 3,
+        "min_samples_leaf": 5,
+        "n_estimators": 600
+      },
+      "task": "regression"
+    },
+    "rule": "simplest candidate within one fold SD of the best mean",
+    "selected": "gradient_boosting(learning_rate=0.05, max_depth=3, min_samples_leaf=5, n_estimators=600)",
+    "task": "regression"
+  }
+}
