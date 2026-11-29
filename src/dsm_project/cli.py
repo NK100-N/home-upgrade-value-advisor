@@ -24,7 +24,9 @@ from dsm_project.experiments.selection import (
     select,
 )
 from dsm_project.monitoring import configure_logging
+from dsm_project.product import build_advisor, save_advisor
 from dsm_project.service import create_app
+from dsm_project.service.advisor_app import create_advisor_app
 
 
 def verify(config_path: str) -> dict[str, object]:
@@ -92,6 +94,24 @@ def run_final_test(config_path: str, reports: Path) -> dict[str, object]:
     return report
 
 
+def run_promotion(
+    config_path: str, reports: Path, output: Path, *, bootstrap: int = 20
+) -> Path:
+    """Build and save the advisor from the recorded regression selection."""
+
+    config = load_config(config_path)
+    dataset = load_project_dataset(config)
+    recorded = json.loads((reports / "selection.json").read_text())
+    candidate = Candidate(**recorded["regression"]["candidate"])
+    advisor, evidence = build_advisor(dataset, config, candidate, bootstrap=bootstrap)
+    final_test = reports / "final_test.json"
+    if final_test.is_file():
+        evidence["final_test"] = json.loads(final_test.read_text())["tasks"][
+            "regression"
+        ]["metrics"]
+    return save_advisor(advisor, evidence, dataset, config, output)
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="dsm-project")
     parser.add_argument("--config", default="configs/example.toml")
@@ -108,6 +128,16 @@ def build_parser() -> argparse.ArgumentParser:
         "final-test", help="open the sealed final test once for the selected models"
     )
     final.add_argument("--reports", default="reports")
+    promote = commands.add_parser(
+        "promote", help="build the advisor bundle from the selected price model"
+    )
+    promote.add_argument("--reports", default="reports")
+    promote.add_argument("--output", default="artifacts/advisor")
+    promote.add_argument("--bootstrap", type=int, default=20)
+    advisor = commands.add_parser("serve-advisor", help="serve the advisor bundle")
+    advisor.add_argument("--artifact", default="artifacts/advisor")
+    advisor.add_argument("--host", default="127.0.0.1")
+    advisor.add_argument("--port", type=int, default=8000)
     train = commands.add_parser("train-example", help="write an example model bundle")
     train.add_argument("--model", default="logistic_regression")
     train.add_argument("--output", default="artifacts/example-classifier")
@@ -136,6 +166,22 @@ def main() -> None:
         return
     if arguments.command == "final-test":
         run_final_test(arguments.config, Path(arguments.reports))
+        return
+    if arguments.command == "promote":
+        output = run_promotion(
+            arguments.config,
+            Path(arguments.reports),
+            Path(arguments.output),
+            bootstrap=arguments.bootstrap,
+        )
+        print(f"Saved advisor bundle: {output}")
+        return
+    if arguments.command == "serve-advisor":
+        uvicorn.run(
+            create_advisor_app(arguments.artifact),
+            host=arguments.host,
+            port=arguments.port,
+        )
         return
     if arguments.command == "train-example":
         config = load_config(arguments.config)
