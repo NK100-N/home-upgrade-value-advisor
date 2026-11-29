@@ -57,6 +57,8 @@ def test_estimators_reject_use_before_fit() -> None:
 def test_student_registry_exposes_only_explicit_implementations() -> None:
     assert registered_student_algorithms() == (
         "batch_linear_regression",
+        "decision_tree_classifier",
+        "decision_tree_regressor",
         "knn_classifier",
         "knn_regressor",
         "logistic_regression",
