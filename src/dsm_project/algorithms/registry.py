@@ -6,6 +6,12 @@ from collections.abc import Callable
 from typing import Any
 
 from dsm_project.algorithms.linear import BatchLinearRegressor
+from dsm_project.algorithms.student.ensemble import (
+    GradientBoostingClassifier,
+    GradientBoostingRegressor,
+    RandomForestClassifier,
+    RandomForestRegressor,
+)
 from dsm_project.algorithms.student.linear import RidgeRegression
 from dsm_project.algorithms.student.logistic import LogisticRegression
 from dsm_project.algorithms.student.neighbors import (
@@ -26,9 +32,13 @@ STUDENT_ALGORITHMS: dict[str, EstimatorFactory] = {
     "batch_linear_regression": BatchLinearRegressor,
     "decision_tree_classifier": DecisionTreeClassifier,
     "decision_tree_regressor": DecisionTreeRegressor,
+    "gradient_boosting_classifier": GradientBoostingClassifier,
+    "gradient_boosting_regressor": GradientBoostingRegressor,
     "knn_classifier": KNeighborsClassifier,
     "knn_regressor": KNeighborsRegressor,
     "logistic_regression": LogisticRegression,
+    "random_forest_classifier": RandomForestClassifier,
+    "random_forest_regressor": RandomForestRegressor,
     "ridge_regression": RidgeRegression,
 }
 
