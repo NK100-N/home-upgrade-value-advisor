@@ -69,29 +69,37 @@ def best_split(
     """Return (feature, threshold, cost) of the best split, or (-1, nan, inf)."""
 
     n = y.size
-    best = (LEAF, float("nan"), float("inf"))
-    left_sizes = np.arange(1, n, dtype=float)
+    if n < 2 * min_leaf:
+        return LEAF, float("nan"), float("inf")
+    # All candidate features are scanned at once: column k of each matrix
+    # below holds feature features[k] sorted, with targets in the same order.
+    columns = x[:, features]
+    order = np.argsort(columns, axis=0, kind="stable")
+    values = np.take_along_axis(columns, order, axis=0)
+    targets = y[order]
+    s1, s2 = np.cumsum(targets, axis=0), np.cumsum(targets**2, axis=0)
+    left_sizes = np.arange(1, n, dtype=float)[:, None]
     right_sizes = n - left_sizes
+    left = s2[:-1] - s1[:-1] ** 2 / left_sizes
+    right_s1, right_s2 = s1[-1] - s1[:-1], s2[-1] - s2[:-1]
+    right = right_s2 - right_s1**2 / right_sizes
     allowed = (left_sizes >= min_leaf) & (right_sizes >= min_leaf)
-    for j in features:
-        order = np.argsort(x[:, j], kind="stable")
-        values, targets = x[order, j], y[order]
-        s1, s2 = np.cumsum(targets), np.cumsum(targets**2)
-        left = s2[:-1] - s1[:-1] ** 2 / left_sizes
-        right_s1, right_s2 = s1[-1] - s1[:-1], s2[-1] - s2[:-1]
-        right = right_s2 - right_s1**2 / right_sizes
-        valid = allowed & (values[1:] > values[:-1])
-        if not valid.any():
-            continue
-        cost = np.where(valid, left + right, np.inf)
-        position = int(np.argmin(cost))
-        if cost[position] < best[2]:
-            threshold = 0.5 * (values[position] + values[position + 1])
-            # Guard against a midpoint that rounds onto the right-hand value.
-            if threshold == values[position + 1]:
-                threshold = values[position]
-            best = (int(j), float(threshold), float(cost[position]))
-    return best
+    valid = allowed & (values[1:] > values[:-1])
+    cost = np.where(valid, left + right, np.inf)
+    positions = np.argmin(cost, axis=0)
+    column_best = cost[positions, np.arange(features.size)]
+    # argmin returns the first minimum, so ties go to the lowest candidate
+    # feature and then the lowest threshold.
+    k = int(np.argmin(column_best))
+    if not np.isfinite(column_best[k]):
+        return LEAF, float("nan"), float("inf")
+    position = int(positions[k])
+    lower, upper = values[position, k], values[position + 1, k]
+    threshold = 0.5 * (lower + upper)
+    # Guard against a midpoint that rounds onto the right-hand value.
+    if threshold == upper:
+        threshold = lower
+    return int(features[k]), float(threshold), float(column_best[k])
 
 
 class _TreeBase:
