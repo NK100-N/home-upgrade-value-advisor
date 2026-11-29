@@ -58,7 +58,7 @@ def build_parser() -> argparse.ArgumentParser:
     commands.add_parser(
         "baselines", help="cross-validate baselines on development rows only"
     )
-    train =commands.add_parser("train-example", help="write an example model bundle")
+    train = commands.add_parser("train-example", help="write an example model bundle")
     train.add_argument("--model", default="logistic_regression")
     train.add_argument("--output", default="artifacts/example-classifier")
     serve = commands.add_parser("serve", help="serve an approved model bundle")
