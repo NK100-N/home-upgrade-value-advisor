@@ -262,17 +262,13 @@ class UpgradeAdvisor:
             raise ValueError(f"Unknown upgrade {upgrade_key!r}")
         upgrade = catalog[upgrade_key]
         upgraded = upgrade.apply(house, self.context_)
-        before_row, after_row = (
-            self._row(house, neighborhood),
-            self._row(upgraded, neighborhood),
+        # Score both versions of the house in one call per model.
+        pair = np.vstack(
+            [self._row(house, neighborhood), self._row(upgraded, neighborhood)]
         )
-        before_log = float(self.model_.predict(before_row)[0])
-        after_log = float(self.model_.predict(after_row)[0])
+        before_log, after_log = (float(v) for v in self.model_.predict(pair))
         differences = np.array(
-            [
-                np.exp(m.predict(after_row)[0]) - np.exp(m.predict(before_row)[0])
-                for m in self.bootstrap_models_
-            ]
+            [float(np.diff(np.exp(m.predict(pair)))[0]) for m in self.bootstrap_models_]
         )
         tail = 100 * (1.0 - self.interval_level) / 2.0
         low, high = self.residual_quantiles_
