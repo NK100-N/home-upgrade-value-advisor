@@ -8,6 +8,10 @@ from typing import Any
 from dsm_project.algorithms.linear import BatchLinearRegressor
 from dsm_project.algorithms.student.linear import RidgeRegression
 from dsm_project.algorithms.student.logistic import LogisticRegression
+from dsm_project.algorithms.student.neighbors import (
+    KNeighborsClassifier,
+    KNeighborsRegressor,
+)
 
 EstimatorFactory = Callable[..., Any]
 
@@ -16,6 +20,8 @@ EstimatorFactory = Callable[..., Any]
 # this mapping.
 STUDENT_ALGORITHMS: dict[str, EstimatorFactory] = {
     "batch_linear_regression": BatchLinearRegressor,
+    "knn_classifier": KNeighborsClassifier,
+    "knn_regressor": KNeighborsRegressor,
     "logistic_regression": LogisticRegression,
     "ridge_regression": RidgeRegression,
 }
