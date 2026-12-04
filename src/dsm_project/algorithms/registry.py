@@ -8,13 +8,14 @@ from typing import Any
 from dsm_project.algorithms.linear import BatchLinearRegressor
 from dsm_project.algorithms.student.clustering import KMeans
 from dsm_project.algorithms.student.decomposition import PCA
+from dsm_project.algorithms.student.density import DBSCAN
 from dsm_project.algorithms.student.ensemble import (
     GradientBoostingClassifier,
     GradientBoostingRegressor,
     RandomForestClassifier,
     RandomForestRegressor,
 )
-from dsm_project.algorithms.student.linear import RidgeRegression
+from dsm_project.algorithms.student.linear import LinearRegression, RidgeRegression
 from dsm_project.algorithms.student.logistic import LogisticRegression
 from dsm_project.algorithms.student.neighbors import (
     KNeighborsClassifier,
@@ -34,6 +35,7 @@ EstimatorFactory = Callable[..., Any]
 # this mapping.
 STUDENT_ALGORITHMS: dict[str, EstimatorFactory] = {
     "batch_linear_regression": BatchLinearRegressor,
+    "dbscan": DBSCAN,
     "decision_tree_classifier": DecisionTreeClassifier,
     "decision_tree_regressor": DecisionTreeRegressor,
     "gradient_boosting_classifier": GradientBoostingClassifier,
@@ -41,6 +43,7 @@ STUDENT_ALGORITHMS: dict[str, EstimatorFactory] = {
     "kmeans": KMeans,
     "knn_classifier": KNeighborsClassifier,
     "knn_regressor": KNeighborsRegressor,
+    "linear_regression": LinearRegression,
     "logistic_regression": LogisticRegression,
     "mlp_regressor": MLPRegressor,
     "pca": PCA,
