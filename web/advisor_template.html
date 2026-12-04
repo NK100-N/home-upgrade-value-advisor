@@ -119,7 +119,7 @@ footer { padding-top: 28px; font-size: 0.85rem; color: var(--muted); display: gr
   <div class="chips">
     <span class="chip">Every model written from scratch, checked against scikit-learn</span>
     <span class="chip">Trained on 2,095 Ames sales, 2006–2009</span>
-    <span class="chip status">Proposal in review · 2010 final test not yet opened</span>
+    <span class="chip">Tested once on 301 unseen 2010 sales: typical error $17.6k</span>
   </div>
 </header>
 
@@ -196,7 +196,7 @@ footer { padding-top: 28px; font-size: 0.85rem; color: var(--muted); display: gr
     <li><b>One city, one period.</b> The data describe Ames, Iowa, from 2006 to 2010, including the 2008 downturn. The model would need retraining on local, current sales before use anywhere else, and the dollars are not today's prices.</li>
     <li><b>Ranges matter more than point estimates.</b> For many upgrades the range includes $0. Where the estimate falls outside its own range, the model is unstable for that change, and the sheet says so.</li>
     <li><b>No costs, no appraisal.</b> The advisor does not estimate renovation cost, safety or code compliance, and it is not an appraisal.</li>
-    <li><b>Still to come.</b> The 2010 sales are sealed and will be scored once to report final accuracy. The model card, operations guide and the remaining case-study notebooks follow.</li>
+    <li><b>Tested on unseen sales.</b> The 2010 sales were sealed until the model was chosen, then scored once. The price error (RMSE) was $17,572, close to the $17,755 cross-validated estimate, and the 90% range covered 89.4% of 2010 sales. A single home's upgrade figure still depends on the model by a few thousand dollars.</li>
   </ul>
 </section>
 
