@@ -6,6 +6,8 @@ from collections.abc import Callable
 from typing import Any
 
 from dsm_project.algorithms.linear import BatchLinearRegressor
+from dsm_project.algorithms.student.clustering import KMeans
+from dsm_project.algorithms.student.decomposition import PCA
 from dsm_project.algorithms.student.ensemble import (
     GradientBoostingClassifier,
     GradientBoostingRegressor,
@@ -36,10 +38,12 @@ STUDENT_ALGORITHMS: dict[str, EstimatorFactory] = {
     "decision_tree_regressor": DecisionTreeRegressor,
     "gradient_boosting_classifier": GradientBoostingClassifier,
     "gradient_boosting_regressor": GradientBoostingRegressor,
+    "kmeans": KMeans,
     "knn_classifier": KNeighborsClassifier,
     "knn_regressor": KNeighborsRegressor,
     "logistic_regression": LogisticRegression,
     "mlp_regressor": MLPRegressor,
+    "pca": PCA,
     "random_forest_classifier": RandomForestClassifier,
     "random_forest_regressor": RandomForestRegressor,
     "ridge_regression": RidgeRegression,
