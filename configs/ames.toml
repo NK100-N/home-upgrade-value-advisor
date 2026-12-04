@@ -33,3 +33,102 @@ test_fraction = 0.25
 time_column = "yr_sold"
 final_test_values = [2010]
 cv_folds = 5
+
+# Model candidates for Milestone 5 selection (development rows only).
+# complexity orders families for the one-fold-SD rule, from most to least
+# interpretable: linear 1 < neighbors 2 < tree and kernel 3 < ensembles 4 <
+# neural network 5. Grids are kept small and were fixed before the final test.
+
+[[candidates.regression]]
+family = "ridge"
+algorithm = "ridge_regression"
+complexity = 1
+log_target = true
+grid = { alpha = [1.0, 10.0, 30.0, 100.0] }
+
+[[candidates.regression]]
+family = "knn"
+algorithm = "knn_regressor"
+complexity = 2
+log_target = true
+parameters = { weights = "distance" }
+grid = { n_neighbors = [5, 10] }
+
+[[candidates.regression]]
+family = "decision_tree"
+algorithm = "decision_tree_regressor"
+complexity = 3
+log_target = true
+parameters = { min_samples_leaf = 10 }
+grid = { max_depth = [8, 30] }
+
+[[candidates.regression]]
+family = "random_forest"
+algorithm = "random_forest_regressor"
+complexity = 4
+log_target = true
+parameters = { n_estimators = 200, random_state = 438 }
+grid = { min_samples_leaf = [1, 3] }
+
+[[candidates.regression]]
+family = "gradient_boosting"
+algorithm = "gradient_boosting_regressor"
+complexity = 4
+log_target = true
+parameters = { learning_rate = 0.05, max_depth = 3, min_samples_leaf = 5 }
+grid = { n_estimators = [300, 600] }
+
+[[candidates.regression]]
+family = "mlp"
+algorithm = "mlp_regressor"
+complexity = 5
+log_target = true
+grid = { hidden_layer_sizes = [[32], [64, 32]], alpha = [0.3, 1.0, 3.0] }
+
+[[candidates.classification]]
+family = "logistic"
+algorithm = "logistic_regression"
+complexity = 1
+grid = { alpha = [0.1, 1.0, 10.0] }
+
+[[candidates.classification]]
+family = "knn"
+algorithm = "knn_classifier"
+complexity = 2
+parameters = { weights = "distance" }
+grid = { n_neighbors = [5, 10, 20] }
+
+[[candidates.classification]]
+family = "svm_linear"
+algorithm = "svm_classifier"
+complexity = 2
+parameters = { kernel = "linear" }
+grid = { c = [1.0] }
+
+[[candidates.classification]]
+family = "svm_rbf"
+algorithm = "svm_classifier"
+complexity = 3
+parameters = { kernel = "rbf" }
+grid = { c = [1.0, 3.0, 10.0] }
+
+[[candidates.classification]]
+family = "decision_tree"
+algorithm = "decision_tree_classifier"
+complexity = 3
+parameters = { min_samples_leaf = 10 }
+grid = { max_depth = [6, 8] }
+
+[[candidates.classification]]
+family = "random_forest"
+algorithm = "random_forest_classifier"
+complexity = 4
+parameters = { n_estimators = 200, random_state = 438 }
+grid = { min_samples_leaf = [1, 3] }
+
+[[candidates.classification]]
+family = "gradient_boosting"
+algorithm = "gradient_boosting_classifier"
+complexity = 4
+parameters = { learning_rate = 0.05, max_depth = 3, min_samples_leaf = 5 }
+grid = { n_estimators = [300, 600] }

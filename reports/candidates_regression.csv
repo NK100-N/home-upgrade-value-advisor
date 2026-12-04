@@ -1,0 +1,19 @@
+candidate,family,complexity,rmse_mean,rmse_std,mae_mean,mae_std,rmse_log_mean,rmse_log_std
+ridge(alpha=1.0),ridge,1,19592.68951,2322.9234,13324.50001,942.76241,0.10125,0.0058
+ridge(alpha=10.0),ridge,1,19530.16119,2262.29573,13308.42403,932.36458,0.10116,0.00568
+ridge(alpha=30.0),ridge,1,19449.84696,2134.79664,13290.49625,911.83887,0.10109,0.00542
+ridge(alpha=100.0),ridge,1,19361.40721,1864.66098,13311.39303,897.68697,0.10137,0.00486
+"knn(n_neighbors=5, weights=distance)",knn,2,27961.22561,4761.05863,18181.20597,2166.03868,0.14317,0.01096
+"knn(n_neighbors=10, weights=distance)",knn,2,29459.26272,5017.92095,18886.57213,2221.47432,0.14632,0.01381
+"decision_tree(max_depth=8, min_samples_leaf=10)",decision_tree,3,29067.48221,3450.06109,19932.24263,1685.11414,0.15397,0.00513
+"decision_tree(max_depth=30, min_samples_leaf=10)",decision_tree,3,29012.58127,3481.61594,19919.85793,1740.78712,0.15335,0.00488
+"random_forest(min_samples_leaf=1, n_estimators=200, random_state=438)",random_forest,4,21060.95769,3632.12028,13824.89693,1511.74558,0.10845,0.00489
+"random_forest(min_samples_leaf=3, n_estimators=200, random_state=438)",random_forest,4,21339.05226,3874.89961,13945.6654,1575.15766,0.10963,0.00486
+"gradient_boosting(learning_rate=0.05, max_depth=3, min_samples_leaf=5, n_estimators=300)",gradient_boosting,4,18307.5954,2564.38307,12593.84443,1225.83484,0.09666,0.00667
+"gradient_boosting(learning_rate=0.05, max_depth=3, min_samples_leaf=5, n_estimators=600)",gradient_boosting,4,17754.60902,2510.35161,12218.1948,1245.52659,0.09444,0.00653
+"mlp(alpha=0.3, hidden_layer_sizes=[32])",mlp,5,17077.06993,1770.22047,11980.846,1177.38339,0.09272,0.00757
+"mlp(alpha=0.3, hidden_layer_sizes=[64, 32])",mlp,5,17100.28842,1501.64647,12079.99273,1187.86192,0.09317,0.00857
+"mlp(alpha=1.0, hidden_layer_sizes=[32])",mlp,5,17298.05178,1591.66605,12161.37779,1018.64613,0.09365,0.00645
+"mlp(alpha=1.0, hidden_layer_sizes=[64, 32])",mlp,5,17582.41612,1673.09408,12252.15621,930.94465,0.09435,0.00617
+"mlp(alpha=3.0, hidden_layer_sizes=[32])",mlp,5,18930.46487,2114.57559,13214.20761,1034.0745,0.10154,0.00579
+"mlp(alpha=3.0, hidden_layer_sizes=[64, 32])",mlp,5,19646.9196,2307.19913,13503.53283,1005.11874,0.10339,0.00513
