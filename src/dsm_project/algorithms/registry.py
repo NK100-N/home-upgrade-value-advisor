@@ -18,6 +18,7 @@ from dsm_project.algorithms.student.neighbors import (
     KNeighborsClassifier,
     KNeighborsRegressor,
 )
+from dsm_project.algorithms.student.neural import MLPRegressor
 from dsm_project.algorithms.student.svm import SupportVectorClassifier
 from dsm_project.algorithms.student.tree import (
     DecisionTreeClassifier,
@@ -38,6 +39,7 @@ STUDENT_ALGORITHMS: dict[str, EstimatorFactory] = {
     "knn_classifier": KNeighborsClassifier,
     "knn_regressor": KNeighborsRegressor,
     "logistic_regression": LogisticRegression,
+    "mlp_regressor": MLPRegressor,
     "random_forest_classifier": RandomForestClassifier,
     "random_forest_regressor": RandomForestRegressor,
     "ridge_regression": RidgeRegression,

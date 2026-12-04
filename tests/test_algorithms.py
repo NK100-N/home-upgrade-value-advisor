@@ -64,6 +64,7 @@ def test_student_registry_exposes_only_explicit_implementations() -> None:
         "knn_classifier",
         "knn_regressor",
         "logistic_regression",
+        "mlp_regressor",
         "random_forest_classifier",
         "random_forest_regressor",
         "ridge_regression",
