@@ -161,14 +161,19 @@ The selection rule comes from the product contract. Take the best
 cross-validated mean, then prefer the simplest model within one fold standard
 deviation of it. The evidence is in [`reports/`](reports/).
 
-| Task | Baseline | Selected model (CV, 2006–2009) | Best mean |
-| --- | --- | --- | --- |
-| Price (RMSE, dollars) | neighborhood median: \$48,164 | gradient boosting, 600 trees: **\$17,755 ± 2,510** | neural network: \$17,077 ± 1,770 |
-| Premium (balanced accuracy) | base rate: 0.500 | logistic regression: **0.858 ± 0.019** (ROC AUC 0.941) | same |
-| Segments | – | only k = 2–3 k-means partitions are stable (bootstrap ARI ≥ 0.96); DBSCAN finds one dense region plus about 1–4% unusual homes | – |
+| Task | Selected model | Cross-validated (2006–2009) | **Final test (2010, opened once)** | Baseline on 2010 |
+| --- | --- | --- | --- | --- |
+| Price (RMSE) | gradient boosting, 600 trees | \$17,755 ± 2,510 | **\$17,572** (95% CI \$15,296–\$19,853) | neighborhood median: \$47,186 |
+| Premium (balanced accuracy) | logistic regression, α = 1 | 0.858 ± 0.019 | **0.866** (95% CI 0.827–0.903), ROC AUC 0.942 | base rate: 0.500 |
 
-The single 2010 final test is reported in notebook 04 and
-`reports/final_test.json` once it has been opened.
+- **Price range.** The advisor's 90% price range covered **89.4%** of 2010 sales, and the misses split evenly above and below.
+- **Model choice.** On price, the neural network had the best cross-validated mean (\$17,077 ± 1,770). The one-SD rule promoted the simpler gradient boosting. Notebook 04 shows that boosting's per-home upgrade estimates are also far less erratic.
+- **Segments.** Only k = 2–3 k-means partitions are stable (bootstrap ARI ≥ 0.96). DBSCAN finds a single dense region plus about 1–4% unusual homes, so Ames homes form a continuum, not distinct types.
+
+The 2010 test was opened once, by `dsm-project final-test`, after the
+selections were committed (`reports/selection.json`, 2026-11-29). The
+command refuses to run a second time. Notebook 04 reproduces the committed
+numbers exactly.
 
 ## Known limitations
 
