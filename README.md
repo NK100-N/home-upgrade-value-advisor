@@ -57,17 +57,32 @@ uv build
 ```
 
 The Ames data are downloaded to the git-ignored `data/local/` folder and are
-never committed. The download script and the project's data configuration
-arrive in Milestone 2.
+never committed. `scripts/download_ames.py` (PR #10) fetches the file and
+verifies its checksum.
 
 ## Status
 
-| Milestone | Status |
-| --- | --- |
-| 0. Repository and team contract | Template verified; branch protection on |
-| 1. Product and data contract | In review (PR #8) |
-| 2. Data boundary and baselines | Next |
-| 2A–7. Algorithms, experiments, product, operations | Planned |
+Work is reviewed in stacked pull requests: each builds on the one before and
+is merged in order after review. CI passes on every open pull request.
+
+| Milestone | Pull requests | Status |
+| --- | --- | --- |
+| 0. Repository and team contract | – | Template verified; branch protection on |
+| 1. Product and data contract | #8 | In review |
+| 2. Data boundary and baselines | #10 | In review |
+| 2A. First student algorithm (ridge) | #12 | In review |
+| 3. Supervised student algorithms | #14 logistic, #16 kNN, #18 tree, #20 forest and boosting, #22 SVM, #24 neural network | In review |
+| 4. Unsupervised (PCA, k-means) | #26 | In review |
+| 5. Selection on development CV; sealed final test | #28 | In review; 2010 final test not yet opened |
+| 6. Advisor API, web form, container | #30 | In review |
+| Case-study notebooks | #32 | In progress |
+| Browser demo (`docs/demo/index.html`) | #35 | In review |
+| 7. Operations and release | – | Planned |
+
+**Cross-validated results (2006–2009 sales).** Price: gradient boosting is
+selected, with RMSE $17,755, against $48,164 for the neighborhood-median
+baseline. Above-neighborhood-price sale: logistic regression is selected, with
+balanced accuracy 0.858 and ROC AUC 0.941.
 
 See [`MILESTONES.md`](MILESTONES.md) for the full sequence and
 [`PROJECT_CHECKLIST.md`](PROJECT_CHECKLIST.md) for the definition of done.
