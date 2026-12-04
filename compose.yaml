@@ -4,6 +4,9 @@ services:
     ports:
       - "8000:8000"
     read_only: true
+    # Serve the real promoted bundle instead of the built-in fixture demo:
+    # volumes:
+    #   - ./artifacts/advisor:/app/artifacts/advisor:ro
     tmpfs:
       - /tmp
     healthcheck:

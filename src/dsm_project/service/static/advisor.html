@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home Upgrade Value Advisor</title>
+<style>
+  :root { --ink: #1d2433; --muted: #5b6475; --line: #d9dde5; --accent: #2457c5; --warn: #9a5b00; --bg: #f7f8fa; --card: #ffffff; }
+  @media (prefers-color-scheme: dark) {
+    :root { --ink: #e6e9ef; --muted: #a3abba; --line: #343b48; --accent: #7aa2ff; --warn: #f0b45a; --bg: #12151b; --card: #1a1f27; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 1.6rem; margin: 0 0 4px; }
+  .lede, .note { color: var(--muted); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin-top: 16px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px 14px; }
+  label { display: block; font-size: 0.82rem; color: var(--muted); }
+  input, select { width: 100%; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--ink); font: inherit; }
+  button { margin-top: 14px; padding: 9px 18px; border: 0; border-radius: 6px; background: var(--accent); color: #fff; font: inherit; cursor: pointer; }
+  .values { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+  .value { border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
+  .value b { display: block; font-size: 1.5rem; }
+  .warn { color: var(--warn); }
+  table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+  th, td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--line); }
+  .scroll { overflow-x: auto; }
+  details summary { cursor: pointer; color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Home Upgrade Value Advisor</h1>
+  <p class="lede">Describe a house, choose one upgrade, and compare estimated sale values before and after. Data: <span id="dataset">loading…</span>.</p>
+
+  <form id="form" class="card">
+    <div class="grid">
+      <div><label for="neighborhood">Neighborhood</label><select id="neighborhood"></select></div>
+      <div><label for="upgrade">Upgrade</label><select id="upgrade"></select></div>
+    </div>
+    <details style="margin-top:12px" open>
+      <summary>House attributes (pre-filled with a typical Ames home)</summary>
+      <div id="attributes" class="grid" style="margin-top:10px"></div>
+    </details>
+    <button type="submit">Estimate</button>
+  </form>
+
+  <section id="result" class="card" hidden></section>
+</main>
+<script>
+const LABELS = {
+  overall_qual: "Overall quality (1-10)", overall_cond: "Overall condition (1-10)",
+  year_built: "Year built", year_remod_add: "Year remodeled", gr_liv_area: "Living area (sq ft)",
+  total_bsmt_sf: "Basement area (sq ft)", first_flr_sf: "First floor (sq ft)", second_flr_sf: "Second floor (sq ft)",
+  lot_area: "Lot area (sq ft)", mas_vnr_area: "Masonry veneer (sq ft)", garage_cars: "Garage cars",
+  garage_area: "Garage area (sq ft)", full_bath: "Full baths", half_bath: "Half baths",
+  bsmt_full_bath: "Basement full baths", bsmt_half_bath: "Basement half baths", bedrooms: "Bedrooms",
+  total_rooms: "Rooms above grade", fireplaces: "Fireplaces", wood_deck_sf: "Deck (sq ft)",
+  open_porch_sf: "Open porch (sq ft)", kitchen_qual: "Kitchen quality (0 none, 1 poor … 5 excellent)",
+  exter_qual: "Exterior quality (1-5)", bsmt_qual: "Basement quality (0 none, 1-5)",
+  heating_qc: "Heating quality (1-5)", fireplace_qu: "Fireplace quality (0 none, 1-5)", central_air: "Central air (0/1)"
+};
+const money = v => "$" + Math.round(v).toLocaleString("en-US");
+const el = (tag, text) => { const node = document.createElement(tag); if (text !== undefined) node.textContent = text; return node; };
+
+async function init() {
+  const schema = await (await fetch("schema")).json();
+  document.getElementById("dataset").textContent = schema.dataset;
+  if (/fixture/i.test(schema.dataset)) {
+    const banner = el("p", "Demonstration only: this bundle was built from invented data, so the values are not real Ames prices.");
+    banner.className = "warn card"; document.querySelector("main").insertBefore(banner, document.getElementById("form"));
+  }
+  const hood = document.getElementById("neighborhood");
+  schema.neighborhoods.forEach(n => hood.append(new Option(n, n)));
+  const upgrade = document.getElementById("upgrade");
+  Object.entries(schema.upgrades).forEach(([key, label]) => upgrade.append(new Option(label, key)));
+  const box = document.getElementById("attributes");
+  Object.entries(schema.attributes).forEach(([name, info]) => {
+    const wrap = el("div");
+    const label = el("label", LABELS[name] || name); label.htmlFor = name;
+    const input = el("input"); input.type = "number"; input.step = "any"; input.id = name; input.name = name;
+    input.value = info.default; input.title = `Seen in training: ${info.min} to ${info.max}`;
+    wrap.append(label, input); box.append(wrap);
+  });
+}
+
+function comparablesTable(title, rows) {
+  const wrap = el("div"); wrap.append(el("h3", title));
+  const scroll = el("div"); scroll.className = "scroll";
+  const table = el("table");
+  const head = ["Sold", "Neighborhood", "Price", "Living sq ft", "Built", "Quality", "Kitchen", "Full baths", "Garage cars"];
+  const tr = el("tr"); head.forEach(h => tr.append(el("th", h))); table.append(tr);
+  rows.forEach(r => {
+    const row = el("tr");
+    [r.yr_sold, r.neighborhood, money(r.sale_price), r.gr_liv_area, r.year_built, r.overall_qual, r.kitchen_qual, r.full_bath, r.garage_cars]
+      .forEach(v => row.append(el("td", String(v))));
+    table.append(row);
+  });
+  scroll.append(table); wrap.append(scroll); return wrap;
+}
+
+function render(data) {
+  const out = document.getElementById("result"); out.hidden = false; out.replaceChildren();
+  const level = Math.round(data.interval_level * 100);
+  out.append(el("h2", data.upgrade.label));
+  if (data.no_change) out.append(el("p", "This house already has this feature, so the estimate does not change."));
+  const values = el("div"); values.className = "values";
+  [["Before", data.before], ["After", data.after], ["Difference", data.difference]].forEach(([name, v]) => {
+    const card = el("div"); card.className = "value";
+    card.append(el("span", name), el("b", money(v.estimate)), el("span", `${level}% interval: ${money(v.low)} to ${money(v.high)}`));
+    values.append(card);
+  });
+  out.append(values);
+  if (data.out_of_range.length) {
+    const warn = el("p", "Outside the range of homes in the data, so treat this estimate with extra caution: " + data.out_of_range.join(", "));
+    warn.className = "warn"; out.append(warn);
+  }
+  out.append(comparablesTable("Most similar homes in the data (before)", data.comparables_before));
+  out.append(comparablesTable("Most similar homes in the data (after)", data.comparables_after));
+  const note = el("p", data.disclaimer + " Model: " + data.model + "."); note.className = "note"; out.append(note);
+}
+
+document.getElementById("form").addEventListener("submit", async event => {
+  event.preventDefault();
+  const house = {};
+  document.querySelectorAll("#attributes input").forEach(i => { house[i.name] = Number(i.value); });
+  const body = { house, neighborhood: document.getElementById("neighborhood").value, upgrade: document.getElementById("upgrade").value };
+  const response = await fetch("advise", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const data = await response.json();
+  if (!response.ok) { const out = document.getElementById("result"); out.hidden = false; out.replaceChildren(el("p", "Error: " + JSON.stringify(data.detail))); return; }
+  render(data);
+});
+init();
+</script>
+</body>
+</html>
