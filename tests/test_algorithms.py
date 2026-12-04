@@ -67,6 +67,7 @@ def test_student_registry_exposes_only_explicit_implementations() -> None:
         "random_forest_classifier",
         "random_forest_regressor",
         "ridge_regression",
+        "svm_classifier",
     )
     estimator = create_student_algorithm("batch_linear_regression", learning_rate=0.05)
     assert isinstance(estimator, BatchLinearRegressor)
