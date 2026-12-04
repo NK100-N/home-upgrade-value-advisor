@@ -1,0 +1,410 @@
+<title>Home Upgrade Value Advisor</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: an assessor's worksheet. The house record (form) sits beside the ranked upgrade sheet; they stack on phones. */
+:root {
+  --paper: #f6f7f5;
+  --sheet: #ffffff;
+  --ink: #18211f;
+  --muted: #5a6662;
+  --rule: #d6dcd8;
+  --accent: #1f6b5c;
+  --accent-soft: #e2efeb;
+  --gain: #1f6b5c;
+  --loss: #a2412a;
+  --warn: #8a5a00;
+  --warn-soft: #fbf1dc;
+  --zero: #9aa5a1;
+  --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #111614; --sheet: #182020; --ink: #e4ebe8; --muted: #9eaba6; --rule: #2d3835;
+    --accent: #6cc3ad; --accent-soft: #1d3530; --gain: #6cc3ad; --loss: #f08f75;
+    --warn: #f0c060; --warn-soft: #33291a; --zero: #5f6b67; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #111614; --sheet: #182020; --ink: #e4ebe8; --muted: #9eaba6; --rule: #2d3835;
+  --accent: #6cc3ad; --accent-soft: #1d3530; --gain: #6cc3ad; --loss: #f08f75;
+  --warn: #f0c060; --warn-soft: #33291a; --zero: #5f6b67; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--paper); color: var(--ink); font: 17px/1.6 var(--body); }
+.wrap { max-width: 1120px; margin: 0 auto; padding-block: 40px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { font-family: var(--display); line-height: 1.15; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2rem, 5vw, 3.1rem); font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-size: 1.55rem; font-weight: 700; }
+h3 { font-size: 1.05rem; font-weight: 500; }
+p { margin: 0; max-width: 68ch; }
+.eyebrow { font: 500 0.75rem/1.2 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+a { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+header { display: grid; gap: 14px; padding-bottom: 28px; border-bottom: 1px solid var(--rule); }
+.lede { font-size: 1.15rem; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { font: 500 0.78rem/1 var(--mono); padding: 6px 10px; border: 1px solid var(--rule); border-radius: 999px; color: var(--muted); background: var(--sheet); }
+.chip.status { color: var(--warn); border-color: var(--warn); background: var(--warn-soft); }
+section { display: grid; gap: 18px; padding-block: 36px; border-bottom: 1px solid var(--rule); }
+section:last-of-type { border-bottom: 0; }
+.intro { display: grid; gap: 6px; }
+
+/* Worksheet */
+.sheet { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; }
+.pane { padding: 20px; display: grid; gap: 18px; align-content: start; min-width: 0; }
+.pane + .pane { border-left: 1px solid var(--rule); }
+@media (max-width: 860px) { .sheet { grid-template-columns: minmax(0, 1fr); } .pane + .pane { border-left: 0; border-top: 1px solid var(--rule); } }
+.presets { display: flex; flex-wrap: wrap; gap: 6px; }
+.presets button { font: 500 0.78rem/1 var(--mono); padding: 7px 10px; border: 1px solid var(--rule); border-radius: 999px; background: transparent; color: var(--ink); cursor: pointer; }
+.presets button:hover { border-color: var(--accent); }
+fieldset { border: 0; border-top: 1px solid var(--rule); margin: 0; padding: 12px 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; min-width: 0; }
+legend { padding: 0 8px 0 0; }
+.field { display: grid; gap: 3px; min-width: 0; }
+.field.wide { grid-column: 1 / -1; }
+.field label { font-size: 0.82rem; color: var(--muted); line-height: 1.25; }
+.field input, .field select { font: 400 0.92rem/1.2 var(--mono); width: 100%; padding: 7px 8px; border: 1px solid var(--rule); border-radius: 6px; background: var(--sheet); color: var(--ink); }
+.field input[aria-invalid="true"] { border-color: var(--loss); }
+.field output { font: 500 0.92rem/1.2 var(--mono); padding: 7px 0; }
+.check { display: flex; gap: 8px; align-items: center; font-size: 0.9rem; }
+
+.baseline { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 16px; align-items: end; padding-bottom: 16px; border-bottom: 1px solid var(--rule); }
+.baseline b { font: 500 2rem/1.1 var(--mono); font-variant-numeric: tabular-nums; }
+.baseline .range { font: 400 0.82rem/1.3 var(--mono); color: var(--muted); }
+.flag { font: 500 0.8rem/1.4 var(--mono); color: var(--warn); background: var(--warn-soft); border-radius: 6px; padding: 8px 10px; }
+.error { font: 500 0.85rem/1.4 var(--mono); color: var(--loss); }
+
+.scroll { overflow-x: auto; }
+table.ranked { width: 100%; border-collapse: collapse; font: 400 0.84rem/1.35 var(--mono); font-variant-numeric: tabular-nums; }
+.ranked th, .ranked td { padding: 8px 8px; border-bottom: 1px solid var(--rule); text-align: right; vertical-align: middle; }
+.ranked th { color: var(--muted); font-weight: 500; font-size: 0.75rem; }
+.ranked th:first-child, .ranked td:first-child { text-align: left; font-family: var(--body); font-size: 0.95rem; }
+.ranked td.bar { width: 34%; min-width: 150px; }
+.gain { color: var(--gain); } .loss { color: var(--loss); } .muted { color: var(--muted); }
+.pill { display: inline-block; font: 500 0.7rem/1 var(--mono); padding: 4px 7px; border-radius: 999px; border: 1px solid currentColor; white-space: nowrap; }
+.pill.clear { color: var(--gain); } .pill.unclear { color: var(--muted); } .pill.unstable { color: var(--warn); } .pill.none { color: var(--zero); }
+.ivl { width: 100%; height: 22px; display: block; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 0.85rem; color: var(--muted); }
+.note { font-size: 0.9rem; color: var(--muted); }
+
+ol.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; counter-reset: step; }
+@media (max-width: 860px) { ol.steps { grid-template-columns: minmax(0, 1fr); } }
+ol.steps li { counter-increment: step; display: grid; gap: 6px; align-content: start; padding-top: 12px; border-top: 2px solid var(--accent); font-size: 0.92rem; }
+ol.steps li::before { content: counter(step); font: 500 0.75rem var(--mono); color: var(--accent); }
+ol.steps strong { font-family: var(--display); font-weight: 500; font-size: 1rem; }
+.chartfig { width: 100%; height: auto; display: block; min-width: 520px; }
+.chartfig text { fill: var(--ink); font: 12px var(--mono); }
+.chartfig .lbl { fill: var(--muted); }
+.two { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 28px; align-items: start; }
+@media (max-width: 860px) { .two { grid-template-columns: minmax(0, 1fr); } }
+table.small { width: 100%; border-collapse: collapse; font: 400 0.8rem/1.35 var(--mono); font-variant-numeric: tabular-nums; }
+.small th, .small td { text-align: right; padding: 6px 8px; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+.small th:first-child, .small td:first-child { text-align: left; }
+.small th { color: var(--muted); font-weight: 500; }
+ul.limits { margin: 0; padding-left: 1.1em; display: grid; gap: 8px; max-width: 72ch; }
+footer { padding-top: 28px; font-size: 0.85rem; color: var(--muted); display: grid; gap: 6px; }
+</style>
+
+<div class="wrap">
+<header>
+  <span class="eyebrow">Rice CMOR 438 / INDE 577 · Final project · Ames, Iowa housing</span>
+  <h1>Home Upgrade Value Advisor</h1>
+  <p class="lede">Describe your house, and the advisor estimates its sale value and how each renovation is associated with that value, from a kitchen remodel to an extra bathroom, each with an uncertainty range.</p>
+  <div class="chips">
+    <span class="chip">Every model written from scratch, checked against scikit-learn</span>
+    <span class="chip">Trained on 2,095 Ames sales, 2006–2009</span>
+    <span class="chip status">Proposal in review · 2010 final test not yet opened</span>
+  </div>
+</header>
+
+<section aria-labelledby="tool-h">
+  <div class="intro">
+    <span class="eyebrow">Your house</span>
+    <h2 id="tool-h">Enter your house, compare every upgrade</h2>
+    <p>The page runs the project's selected model (gradient boosting, plus 20 resampled refits for the ranges) in your browser. Results update as you type. Values are in 2006–2010 Ames dollars.</p>
+  </div>
+  <div class="sheet">
+    <form class="pane" id="house" novalidate>
+      <div style="display:grid;gap:8px">
+        <span class="eyebrow">Start from an example</span>
+        <div class="presets" id="presets"></div>
+      </div>
+      <div id="fields" style="display:grid;gap:16px"></div>
+    </form>
+    <div class="pane" id="result" aria-live="polite"></div>
+  </div>
+  <p class="note">The full app also lists the five most similar real sales behind each estimate. They are left out of this page so that it does not republish individual sale records. Run <code>uv run dsm-project serve-advisor</code> to see them.</p>
+</section>
+
+<section aria-labelledby="how-h">
+  <div class="intro">
+    <span class="eyebrow">Behind the form</span>
+    <h2 id="how-h">How an estimate is made</h2>
+  </div>
+  <ol class="steps">
+    <li><strong>Clean the records</strong>Download the published Ames file and check its checksum. Keep normal sales of residential homes up to 4,000 sq ft. Seal every 2010 sale away for the final test.</li>
+    <li><strong>Compare 34 models</strong>Ridge, nearest neighbors, a decision tree, a random forest, gradient boosting and a neural network, each scored by 5-fold cross-validation on 2006–2009 sales only.</li>
+    <li><strong>Apply the selection rule</strong>Take the best average error, then prefer the simplest model within one standard deviation of it. That rule chose gradient boosting over the neural network.</li>
+    <li><strong>Measure uncertainty</strong>The price range comes from errors on homes each model had not seen. The upgrade range comes from 20 refits on resampled sales.</li>
+    <li><strong>Answer the homeowner</strong>Change only the upgraded attributes, hold everything else fixed, and compare the two estimates. Inputs outside the data's range are flagged.</li>
+  </ol>
+</section>
+
+<section aria-labelledby="ev-h">
+  <div class="intro">
+    <span class="eyebrow">Evidence</span>
+    <h2 id="ev-h">Which model predicts price best?</h2>
+    <p>Average error on homes the model had not seen (cross-validated RMSE, best setting of each family). Lines show ± one fold standard deviation.</p>
+  </div>
+  <div class="two">
+    <div class="scroll"><svg class="chartfig" id="chart" viewBox="0 0 620 300" role="img" aria-label="Cross-validated price error by model family"></svg></div>
+    <div style="display:grid;gap:14px;min-width:0">
+      <h3>The second question: is a sale above its neighborhood's typical price?</h3>
+      <div class="scroll">
+        <table class="small">
+          <thead><tr><th>Model</th><th>Balanced acc.</th><th>ROC AUC</th></tr></thead>
+          <tbody>
+            <tr><td>Guessing the base rate</td><td>0.500</td><td>0.500</td></tr>
+            <tr><td><b>Logistic regression (chosen)</b></td><td><b>0.858</b></td><td><b>0.941</b></td></tr>
+            <tr><td>Linear SVM</td><td>0.856</td><td>0.940</td></tr>
+            <tr><td>RBF-kernel SVM</td><td>0.850</td><td>0.934</td></tr>
+            <tr><td>Gradient boosting</td><td>0.841</td><td>0.919</td></tr>
+            <tr><td>Random forest</td><td>0.814</td><td>0.898</td></tr>
+            <tr><td>Nearest neighbors</td><td>0.800</td><td>0.894</td></tr>
+            <tr><td>Decision tree</td><td>0.744</td><td>0.807</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="font-size:0.95rem">Price benefits from nonlinear models; this yes/no question does not. The simple linear models are best on every measure.</p>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="lim-h">
+  <div class="intro">
+    <span class="eyebrow">Limits</span>
+    <h2 id="lim-h">What the advisor does not claim</h2>
+  </div>
+  <ul class="limits">
+    <li><b>Association, not cause.</b> Homes with excellent kitchens differ from other homes in many ways. The advisor holds the recorded attributes fixed, but unrecorded ones remain, so a difference is not a promise that a renovation will add that value.</li>
+    <li><b>One city, one period.</b> The data describe Ames, Iowa, from 2006 to 2010, including the 2008 downturn. The model would need retraining on local, current sales before use anywhere else, and the dollars are not today's prices.</li>
+    <li><b>Ranges matter more than point estimates.</b> For many upgrades the range includes $0. Where the estimate falls outside its own range, the model is unstable for that change, and the sheet says so.</li>
+    <li><b>No costs, no appraisal.</b> The advisor does not estimate renovation cost, safety or code compliance, and it is not an appraisal.</li>
+    <li><b>Still to come.</b> The 2010 sales are sealed and will be scored once to report final accuracy. The model card, operations guide and the remaining case-study notebooks follow.</li>
+  </ul>
+</section>
+
+<footer>
+  <span>Data: De Cock (2011), "Ames, Iowa: Alternative to the Boston Housing Data", <i>Journal of Statistics Education</i> 19(3), compiled from Ames Assessor's Office records. Model: <span id="model-name"></span>.</span>
+  <span>Source code: <a href="https://github.com/NK100-N/home-upgrade-value-advisor" target="_blank" rel="noopener">github.com/NK100-N/home-upgrade-value-advisor</a></span>
+</footer>
+</div>
+
+<script>
+const M = __MODEL__;
+__ENGINE__
+
+const NEIGHBORHOODS = { BrDale: "Briardale", BrkSide: "Brookside", ClearCr: "Clear Creek", CollgCr: "College Creek", Crawfor: "Crawford",
+  Edwards: "Edwards", Gilbert: "Gilbert", IDOTRR: "Iowa DOT and Rail Road", MeadowV: "Meadow Village", Mitchel: "Mitchell",
+  NAmes: "North Ames", NWAmes: "Northwest Ames", NoRidge: "Northridge", NridgHt: "Northridge Heights", OldTown: "Old Town",
+  SWISU: "South & West of Iowa State", Sawyer: "Sawyer", SawyerW: "Sawyer West", Somerst: "Somerset", StoneBr: "Stone Brook",
+  Timber: "Timberland", Veenker: "Veenker", Other: "Other (smaller neighborhoods)" };
+const QUALITY = [["5", "Excellent"], ["4", "Good"], ["3", "Typical"], ["2", "Fair"], ["1", "Poor"]];
+const QUALITY_NONE = QUALITY.concat([["0", "None"]]);
+const QNAME = { 0: "None", 1: "Poor", 2: "Fair", 3: "Typical", 4: "Good", 5: "Excellent" };
+const SCORE10 = [10, 9, 8, 7, 6, 5, 4, 3, 2, 1].map(v => [String(v), String(v)]);
+const GROUPS = [
+  ["Location", [["neighborhood", "Neighborhood", "hood", true]]],
+  ["Size", [["first_flr_sf", "First floor, sq ft"], ["second_flr_sf", "Second floor, sq ft"], ["gr_liv_area", "Living area, sq ft (sum)", "sum"],
+            ["total_bsmt_sf", "Basement, sq ft"], ["lot_area", "Lot, sq ft"], ["bedrooms", "Bedrooms"], ["total_rooms", "Rooms above ground"]]],
+  ["Age and condition", [["year_built", "Year built"], ["year_remod_add", "Year last remodeled"], ["overall_qual", "Overall quality (1–10)", SCORE10], ["overall_cond", "Overall condition (1–10)", SCORE10]]],
+  ["Rooms and finishes", [["kitchen_qual", "Kitchen", QUALITY], ["exter_qual", "Exterior", QUALITY], ["bsmt_qual", "Basement finish", QUALITY_NONE], ["heating_qc", "Heating", QUALITY],
+            ["full_bath", "Full baths"], ["half_bath", "Half baths"], ["bsmt_full_bath", "Basement full baths"], ["bsmt_half_bath", "Basement half baths"],
+            ["fireplaces", "Fireplaces"], ["fireplace_qu", "Fireplace quality", QUALITY_NONE]]],
+  ["Outside", [["garage_cars", "Garage, cars"], ["garage_area", "Garage, sq ft"], ["wood_deck_sf", "Deck, sq ft"], ["open_porch_sf", "Open porch, sq ft"],
+            ["mas_vnr_area", "Masonry veneer, sq ft"], ["central_air", "Central air conditioning", "check", true]]],
+];
+const PRESETS = {
+  "Typical 1970s ranch": { neighborhood: "NAmes", house: { kitchen_qual: 3, first_flr_sf: 1434, second_flr_sf: 0 } },
+  "Older modest home": { neighborhood: "OldTown", house: { year_built: 1925, year_remod_add: 1975, overall_qual: 5, overall_cond: 6, first_flr_sf: 850, second_flr_sf: 400,
+    total_bsmt_sf: 800, kitchen_qual: 2, exter_qual: 3, bsmt_qual: 3, heating_qc: 3, full_bath: 1, half_bath: 0, garage_cars: 1, garage_area: 260, fireplaces: 0,
+    fireplace_qu: 0, bedrooms: 3, total_rooms: 6, lot_area: 7200, wood_deck_sf: 0, central_air: 1 } },
+  "Newer two-story": { neighborhood: "CollgCr", house: { year_built: 2004, year_remod_add: 2004, overall_qual: 7, overall_cond: 5, first_flr_sf: 950, second_flr_sf: 950,
+    total_bsmt_sf: 950, kitchen_qual: 4, exter_qual: 4, bsmt_qual: 4, heating_qc: 5, full_bath: 2, half_bath: 1, garage_cars: 2, garage_area: 480, fireplaces: 1,
+    fireplace_qu: 3, bedrooms: 3, total_rooms: 8, lot_area: 9500, wood_deck_sf: 0, central_air: 1 } },
+};
+const LABEL = {};
+GROUPS.forEach(([, fs]) => fs.forEach(f => { LABEL[f[0]] = f[1]; }));
+const QUALITY_FIELDS = new Set(["kitchen_qual", "exter_qual", "bsmt_qual", "heating_qc", "fireplace_qu"]);
+
+const el = (tag, attrs = {}, text) => { const n = document.createElement(tag); Object.entries(attrs).forEach(([k, v]) => n.setAttribute(k, v)); if (text !== undefined) n.textContent = text; return n; };
+const NS = "http://www.w3.org/2000/svg";
+const svg = (tag, attrs = {}, text) => { const n = document.createElementNS(NS, tag); Object.entries(attrs).forEach(([k, v]) => n.setAttribute(k, v)); if (text !== undefined) n.textContent = text; return n; };
+const money = v => { const r = Math.round(v); return (r < 0 ? "−$" : "$") + Math.abs(r).toLocaleString("en-US"); };
+const signed = v => (Math.round(v) > 0 ? "+" : "") + money(v);
+const show = (k, v) => (QUALITY_FIELDS.has(k) ? QNAME[v] : Number(v).toLocaleString("en-US"));
+
+function buildForm() {
+  const box = document.getElementById("fields");
+  GROUPS.forEach(([title, fields]) => {
+    const fs = el("fieldset"); fs.append(el("legend", { class: "eyebrow" }, title));
+    fields.forEach(([key, label, kind, wide]) => {
+      const wrap = el("div", { class: "field" + (wide ? " wide" : "") });
+      if (kind === "check") {
+        const lab = el("label", { class: "check", for: key }); const input = el("input", { type: "checkbox", id: key, name: key });
+        lab.append(input, document.createTextNode(label)); wrap.append(lab); fs.append(wrap); return;
+      }
+      wrap.append(el("label", { for: key }, label));
+      if (kind === "sum") { wrap.append(el("output", { id: key, for: "first_flr_sf second_flr_sf" })); }
+      else if (kind === "hood") {
+        const s = el("select", { id: key, name: key });
+        M.neighborhoods.forEach(code => s.append(new Option(NEIGHBORHOODS[code] || code, code))); wrap.append(s);
+      } else if (Array.isArray(kind)) {
+        const s = el("select", { id: key, name: key }); kind.forEach(([v, t]) => s.append(new Option(t, v))); wrap.append(s);
+      } else {
+        const [lo, hi] = M.ranges[key];
+        wrap.append(el("input", { type: "number", id: key, name: key, min: "0", step: "1", inputmode: "numeric", title: `Homes in the data: ${lo.toLocaleString("en-US")} to ${hi.toLocaleString("en-US")}` }));
+      }
+      fs.append(wrap);
+    });
+    box.append(fs);
+  });
+  const presets = document.getElementById("presets");
+  Object.keys(PRESETS).forEach(name => {
+    const b = el("button", { type: "button", id: "preset-" + name.replace(/\W+/g, "-").toLowerCase() }, name);
+    b.addEventListener("click", () => { loadPreset(name); update(); }); presets.append(b);
+  });
+  document.getElementById("house").addEventListener("input", () => { clearTimeout(window.__t); window.__t = setTimeout(update, 120); });
+  document.getElementById("house").addEventListener("submit", e => e.preventDefault());
+}
+
+function loadPreset(name) {
+  const p = PRESETS[name];
+  const values = Object.assign({}, M.defaults, p.house);
+  M.structure.forEach(k => {
+    const node = document.getElementById(k); if (!node || node.tagName === "OUTPUT") return;
+    if (node.type === "checkbox") node.checked = values[k] >= 1; else node.value = String(Math.round(values[k]));
+  });
+  document.getElementById("neighborhood").value = p.neighborhood;
+}
+
+function readHouse() {
+  const house = {}; const bad = [];
+  M.structure.forEach(k => {
+    if (k === "gr_liv_area") return;
+    const node = document.getElementById(k);
+    if (node.type === "checkbox") { house[k] = node.checked ? 1 : 0; return; }
+    const v = Number(node.value);
+    const ok = node.value.trim() !== "" && Number.isFinite(v) && v >= 0;
+    if (node.tagName === "INPUT") node.setAttribute("aria-invalid", String(!ok));
+    if (!ok) bad.push(LABEL[k]); house[k] = v;
+  });
+  house.gr_liv_area = house.first_flr_sf + house.second_flr_sf;
+  document.getElementById("gr_liv_area").textContent = Number.isFinite(house.gr_liv_area) ? house.gr_liv_area.toLocaleString("en-US") : "—";
+  if (house.fireplaces === 0) house.fireplace_qu = 0;
+  return { house, bad, neighborhood: document.getElementById("neighborhood").value };
+}
+
+function status(r) {
+  if (r.error) return ["none", "Not possible"];
+  if (r.no_change) return ["none", "Already has it"];
+  const d = r.difference;
+  if (d.estimate < d.low - 0.5 || d.estimate > d.high + 0.5) return ["unstable", "Unstable"];
+  if (d.low > 0) return ["clear", "Higher value"];
+  if (d.high < 0) return ["clear", "Lower value"];
+  return ["unclear", "Unclear"];
+}
+
+function intervalBar(d, lo, hi) {
+  const W = 200, H = 22, pad = 4, span = (hi - lo) || 1, x = v => pad + (v - lo) / span * (W - 2 * pad);
+  const g = svg("svg", { class: "ivl", viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: "none", "aria-hidden": "true" });
+  g.append(svg("line", { x1: x(0), x2: x(0), y1: 2, y2: 20, stroke: "var(--zero)", "stroke-dasharray": "2 2" }));
+  g.append(svg("rect", { x: x(d.low), y: 7, width: Math.max(1.5, x(d.high) - x(d.low)), height: 8, rx: 2, fill: "var(--accent-soft)", stroke: "var(--accent)" }));
+  g.append(svg("rect", { x: x(d.estimate) - 2, y: 3, width: 4, height: 16, rx: 1, fill: d.estimate < 0 ? "var(--loss)" : "var(--gain)" }));
+  return g;
+}
+
+function update() {
+  const out = document.getElementById("result"); out.replaceChildren();
+  const { house, bad, neighborhood } = readHouse();
+  if (bad.length) { out.append(el("p", { class: "error" }, "Enter a number of 0 or more for: " + bad.join(", ") + ".")); return; }
+  const rows = Object.entries(M.upgrades).map(([key, label]) => {
+    try { return Object.assign({ key, label }, advise(M, house, neighborhood, key)); }
+    catch (e) { return { key, label, error: e.message }; }
+  });
+  const base = rows.find(r => !r.error).before;
+  const head = el("div", { class: "baseline" });
+  const left = el("div", { style: "display:grid;gap:4px" });
+  left.append(el("span", { class: "eyebrow" }, "Estimated value today"), el("b", {}, money(base.estimate)),
+    el("span", { class: "range" }, `${Math.round(M.level * 100)}% range ${money(base.low)} to ${money(base.high)}`));
+  head.append(left, el("span", { class: "range" }, NEIGHBORHOODS[neighborhood] || neighborhood));
+  out.append(head);
+  const flagged = Array.from(new Set(rows.flatMap(r => r.out_of_range || []))).filter(k => (M.ranges[k][0] > house[k] || house[k] > M.ranges[k][1]));
+  if (flagged.length) out.append(el("p", { class: "flag" }, "Outside the homes in the data, so treat these estimates with extra caution: " + flagged.map(k => LABEL[k] || k).join(", ") + "."));
+
+  const order = { clear: 0, unclear: 1, unstable: 2, none: 3 };
+  rows.sort((a, b) => (order[status(a)[0]] - order[status(b)[0]]) || ((b.difference ? b.difference.estimate : -1e9) - (a.difference ? a.difference.estimate : -1e9)));
+  const live = rows.filter(r => !r.error && !r.no_change);
+  const lo = Math.min(0, ...live.map(r => Math.min(r.difference.low, r.difference.estimate)));
+  const hi = Math.max(0, ...live.map(r => Math.max(r.difference.high, r.difference.estimate)));
+  const table = el("table", { class: "ranked" });
+  const tr = el("tr"); ["Upgrade", "Change in value", `${Math.round(M.level * 100)}% range`, "", "Reading"].forEach(h => tr.append(el("th", {}, h)));
+  const thead = el("thead"); thead.append(tr); table.append(thead);
+  const body = el("tbody");
+  rows.forEach(r => {
+    const [cls, word] = status(r); const row = el("tr");
+    const name = el("td"); name.append(document.createTextNode(r.label));
+    if (r.changes && !r.no_change) {
+      const ch = Object.entries(r.changes).map(([k, v]) => `${LABEL[k] || k}: ${show(k, v.from)} → ${show(k, v.to)}`).join(" · ");
+      name.append(el("div", { class: "muted", style: "font:400 0.72rem/1.3 var(--mono)" }, ch));
+    }
+    row.append(name);
+    if (r.error || r.no_change) {
+      row.append(el("td", { class: "muted" }, r.error ? "—" : "$0"), el("td", { class: "muted" }, r.error ? r.error : "no change"), el("td", { class: "bar" }));
+    } else {
+      const d = r.difference;
+      row.append(el("td", { class: d.estimate > 0 ? "gain" : d.estimate < 0 ? "loss" : "" }, signed(d.estimate)), el("td", { class: "muted" }, `${money(d.low)} to ${money(d.high)}`));
+      const cell = el("td", { class: "bar" }); cell.append(intervalBar(d, lo, hi)); row.append(cell);
+    }
+    const pillCell = el("td"); pillCell.append(el("span", { class: "pill " + cls }, word)); row.append(pillCell);
+    body.append(row);
+  });
+  table.append(body);
+  const scroll = el("div", { class: "scroll" }); scroll.append(table); out.append(scroll);
+  const legend = el("div", { class: "legend" });
+  [["clear", "Higher value: the whole range is above $0"], ["unclear", "Unclear: the range includes $0"], ["unstable", "Unstable: the estimate falls outside its own range"]]
+    .forEach(([c, t]) => { const s = el("span"); s.append(el("span", { class: "pill " + c }, c === "clear" ? "Higher value" : c === "unclear" ? "Unclear" : "Unstable"), document.createTextNode(" " + t.split(": ")[1])); legend.append(s); });
+  out.append(legend);
+  out.append(el("p", { class: "note" }, "These are associations in Ames sales from 2006 to 2009, not an appraisal. They do not show that a renovation would cause this change in value, and they say nothing about what it would cost."));
+}
+
+function renderChart() {
+  const rows = [
+    ["Neighborhood median (baseline)", 48164, 0, "base"],
+    ["Decision tree", 29013, 3482], ["Nearest neighbors", 27961, 4761], ["Random forest", 21061, 3632],
+    ["Ridge regression", 19361, 1865], ["Gradient boosting · chosen", 17755, 2510, "chosen"], ["Neural network · best average", 17077, 1770],
+  ];
+  const c = document.getElementById("chart"); const L = 228, R = 600, top = 12, rowH = 38, max = 56000;
+  const x = v => L + v / max * (R - L);
+  [0, 10000, 20000, 30000, 40000, 50000].forEach(t => {
+    c.append(svg("line", { x1: x(t), x2: x(t), y1: top - 4, y2: top + rows.length * rowH, stroke: "var(--rule)" }));
+    c.append(svg("text", { x: x(t), y: top + rows.length * rowH + 16, "text-anchor": "middle", class: "lbl" }, t === 0 ? "$0" : "$" + t / 1000 + "k"));
+  });
+  rows.forEach(([name, v, sd, kind], i) => {
+    const y = top + i * rowH + 8;
+    c.append(svg("text", { x: L - 10, y: y + 13, "text-anchor": "end" }, name));
+    c.append(svg("rect", { x: L, y, width: x(v) - L, height: 18, rx: 2, fill: kind === "chosen" ? "var(--accent)" : kind === "base" ? "var(--zero)" : "var(--accent-soft)", stroke: kind === "base" ? "none" : "var(--accent)" }));
+    if (sd) c.append(svg("line", { x1: x(v - sd), x2: x(v + sd), y1: y + 9, y2: y + 9, stroke: "var(--ink)", "stroke-width": 1.5 }));
+    c.append(svg("text", { x: x(v + sd) + 6, y: y + 13, class: "lbl" }, "$" + (v / 1000).toFixed(1) + "k"));
+  });
+}
+
+document.getElementById("model-name").textContent = M.model_name;
+buildForm(); loadPreset("Typical 1970s ranch"); update(); renderChart();
+</script>
