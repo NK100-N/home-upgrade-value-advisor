@@ -1,0 +1,591 @@
+{
+  "development_rows": 2095,
+  "final_test_rows": 301,
+  "final_test_years": [
+    2010
+  ],
+  "opened_at": "2026-12-04T19:41:46.623876+00:00",
+  "tasks": {
+    "classification": {
+      "baseline": {
+        "name": "base_rate"
+      },
+      "baseline_metrics": {
+        "balanced_accuracy": 0.5,
+        "brier": 0.25034148734892786,
+        "roc_auc": 0.5
+      },
+      "intervals_95": {
+        "balanced_accuracy": [
+          0.8273542139210127,
+          0.903127121810357
+        ],
+        "brier": [
+          0.07542772615689122,
+          0.12254914092218933
+        ],
+        "roc_auc": [
+          0.9153236656186641,
+          0.9659675479718828
+        ]
+      },
+      "metrics": {
+        "balanced_accuracy": 0.865979609929078,
+        "brier": 0.09855112557514834,
+        "roc_auc": 0.9419326241134752
+      },
+      "selected": "logistic(alpha=1.0)",
+      "slices": [
+        {
+          "balanced_accuracy": 0.8529411764705882,
+          "brier": 0.10202646420366182,
+          "level": "NAmes",
+          "roc_auc": 0.9532871972318339,
+          "rows": 51,
+          "slice": "neighborhood"
+        },
+        {
+          "balanced_accuracy": 0.6666666666666666,
+          "brier": 0.19969480943686616,
+          "level": "Gilbert",
+          "roc_auc": 0.8148148148148149,
+          "rows": 15,
+          "slice": "neighborhood"
+        },
+        {
+          "balanced_accuracy": 1.0,
+          "brier": 0.04210212443756954,
+          "level": "StoneBr",
+          "roc_auc": 1.0,
+          "rows": 5,
+          "slice": "neighborhood"
+        },
+        {
+          "balanced_accuracy": 0.9375,
+          "brier": 0.07291099803244523,
+          "level": "NWAmes",
+          "roc_auc": 1.0,
+          "rows": 10,
+          "slice": "neighborhood"
+        },
+        {
+          "balanced_accuracy": 0.7916666666666666,
+          "brier": 0.09670511488791442,
+          "level": "Somerst",
+          "roc_auc": 0.9305555555555555,
+          "rows": 18,
+          "slice": "neighborhood"
+        },
+        {
+          "balanced_accuracy": 1.0,
+          "brier": 0.029717467636835658,
+          "level": "Other",
+          "roc_auc": 1.0,
+          "rows": 10,
+          "slice": "neighborhood"
+        },
+        {
+          "balanced_accuracy": 0.775,
+          "brier": 0.11680616991044952,
+          "level": "NridgHt",
+          "roc_auc": 0.9,
+          "rows": 9,
+          "slice": "neighborhood"
+        },
+        {
+          "balanced_accuracy": 0.9,
+          "brier": 0.05829010819050118,
+          "level": "NoRidge",
+          "roc_auc": 1.0,
+          "rows": 10,
+          "slice": "neighborhood"
+        },
+        {
+          "balanced_accuracy": 0.95,
+          "brier": 0.028129962992024415,
+          "level": "SawyerW",
+          "roc_auc": 1.0,
+          "rows": 18,
+          "slice": "neighborhood"
+        },
+        {
+          "balanced_accuracy": 0.6805555555555556,
+          "brier": 0.24505291372708418,
+          "level": "Sawyer",
+          "roc_auc": 0.75,
+          "rows": 21,
+          "slice": "neighborhood"
+        },
+        {
+          "balanced_accuracy": 0.7916666666666667,
+          "brier": 0.0755867636075224,
+          "level": "BrkSide",
+          "roc_auc": 0.9583333333333334,
+          "rows": 10,
+          "slice": "neighborhood"
+        },
+        {
+          "balanced_accuracy": 0.9333333333333333,
+          "brier": 0.09261943011853019,
+          "level": "OldTown",
+          "roc_auc": 0.9481481481481483,
+          "rows": 24,
+          "slice": "neighborhood"
+        },
+        {
+          "balanced_accuracy": 1.0,
+          "brier": 0.05140300123562978,
+          "level": "IDOTRR",
+          "roc_auc": 1.0,
+          "rows": 5,
+          "slice": "neighborhood"
+        },
+        {
+          "balanced_accuracy": 1.0,
+          "brier": 0.0034476663422302128,
+          "level": "ClearCr",
+          "roc_auc": 1.0,
+          "rows": 8,
+          "slice": "neighborhood"
+        },
+        {
+          "balanced_accuracy": 0.9375,
+          "brier": 0.08901559842522902,
+          "level": "SWISU",
+          "roc_auc": 0.9375,
+          "rows": 10,
+          "slice": "neighborhood"
+        },
+        {
+          "balanced_accuracy": 0.9444444444444444,
+          "brier": 0.07048839223662216,
+          "level": "Edwards",
+          "roc_auc": 0.9722222222222222,
+          "rows": 17,
+          "slice": "neighborhood"
+        },
+        {
+          "balanced_accuracy": 0.8636363636363636,
+          "brier": 0.11629489837077227,
+          "level": "CollgCr",
+          "roc_auc": 0.9454545454545454,
+          "rows": 21,
+          "slice": "neighborhood"
+        },
+        {
+          "accuracy": 1.0,
+          "level": "Crawfor",
+          "rows": 7,
+          "slice": "neighborhood"
+        },
+        {
+          "balanced_accuracy": 0.8461538461538461,
+          "brier": 0.1580169447599474,
+          "level": "Mitchel",
+          "roc_auc": 0.9230769230769231,
+          "rows": 17,
+          "slice": "neighborhood"
+        },
+        {
+          "balanced_accuracy": 1.0,
+          "brier": 0.06033424209302254,
+          "level": "Timber",
+          "roc_auc": 1.0,
+          "rows": 6,
+          "slice": "neighborhood"
+        },
+        {
+          "balanced_accuracy": 1.0,
+          "brier": 0.038590324685872555,
+          "level": "MeadowV",
+          "roc_auc": 1.0,
+          "rows": 7,
+          "slice": "neighborhood"
+        },
+        {
+          "balanced_accuracy": 0.8423280423280424,
+          "brier": 0.11223720786381008,
+          "level": "31-60",
+          "roc_auc": 0.9206349206349207,
+          "rows": 124,
+          "slice": "age_band"
+        },
+        {
+          "balanced_accuracy": 0.8958333333333333,
+          "brier": 0.08302623596802773,
+          "level": "11-30",
+          "roc_auc": 0.9596354166666666,
+          "rows": 56,
+          "slice": "age_band"
+        },
+        {
+          "balanced_accuracy": 0.8562091503267973,
+          "brier": 0.09659485091204513,
+          "level": "0-10",
+          "roc_auc": 0.9477124183006536,
+          "rows": 61,
+          "slice": "age_band"
+        },
+        {
+          "balanced_accuracy": 0.8888888888888888,
+          "brier": 0.08674533171938159,
+          "level": "60+",
+          "roc_auc": 0.9548611111111112,
+          "rows": 60,
+          "slice": "age_band"
+        },
+        {
+          "balanced_accuracy": 0.8904428904428905,
+          "brier": 0.08156996530328536,
+          "level": "high",
+          "roc_auc": 0.9504662004662005,
+          "rows": 100,
+          "slice": "price_tier"
+        },
+        {
+          "balanced_accuracy": 0.7951219512195122,
+          "brier": 0.1140125973754169,
+          "level": "low",
+          "roc_auc": 0.8853658536585366,
+          "rows": 102,
+          "slice": "price_tier"
+        },
+        {
+          "balanced_accuracy": 0.8707497820401047,
+          "brier": 0.09977381146968274,
+          "level": "middle",
+          "roc_auc": 0.9564080209241499,
+          "rows": 99,
+          "slice": "price_tier"
+        },
+        {
+          "balanced_accuracy": 0.8274350649350649,
+          "brier": 0.11801244260718875,
+          "level": "TA",
+          "roc_auc": 0.9233766233766233,
+          "rows": 158,
+          "slice": "kitchen_qual"
+        },
+        {
+          "balanced_accuracy": 0.8928571428571428,
+          "brier": 0.08197268807531978,
+          "level": "Gd",
+          "roc_auc": 0.9447278911564626,
+          "rows": 126,
+          "slice": "kitchen_qual"
+        },
+        {
+          "balanced_accuracy": 0.75,
+          "brier": 0.054475526127258464,
+          "level": "Ex",
+          "roc_auc": 1.0,
+          "rows": 8,
+          "slice": "kitchen_qual"
+        },
+        {
+          "accuracy": 1.0,
+          "level": "Fa",
+          "rows": 8,
+          "slice": "kitchen_qual"
+        }
+      ]
+    },
+    "regression": {
+      "baseline": {
+        "name": "neighborhood_median"
+      },
+      "baseline_metrics": {
+        "mae": 32552.21926910299,
+        "rmse": 47185.967296601506,
+        "rmse_log": 0.24685466611405824
+      },
+      "intervals_95": {
+        "mae": [
+          10996.483444604464,
+          13869.975089446816
+        ],
+        "rmse": [
+          15296.121733953021,
+          19853.47795234774
+        ],
+        "rmse_log": [
+          0.08944537974461086,
+          0.11395369100794635
+        ]
+      },
+      "metrics": {
+        "mae": 12359.175322729701,
+        "rmse": 17571.556171455002,
+        "rmse_log": 0.10167649721840097
+      },
+      "price_interval": {
+        "development_coverage": 0.8997613365155132,
+        "final_test_coverage": 0.893687707641196,
+        "log_quantiles": [
+          -0.15196950697179065,
+          0.14851839587784885
+        ],
+        "nominal_level": 0.9
+      },
+      "selected": "gradient_boosting(learning_rate=0.05, max_depth=3, min_samples_leaf=5, n_estimators=600)",
+      "slices": [
+        {
+          "level": "NAmes",
+          "mae": 11276.77675315592,
+          "rmse": 17023.713211846552,
+          "rmse_log": 0.10026152116934339,
+          "rows": 51,
+          "slice": "neighborhood"
+        },
+        {
+          "level": "Gilbert",
+          "mae": 14866.22019171602,
+          "rmse": 19296.977761472277,
+          "rmse_log": 0.1121360332011503,
+          "rows": 15,
+          "slice": "neighborhood"
+        },
+        {
+          "level": "StoneBr",
+          "mae": 24313.06816940133,
+          "rmse": 31743.625009377796,
+          "rmse_log": 0.08548592439576404,
+          "rows": 5,
+          "slice": "neighborhood"
+        },
+        {
+          "level": "NWAmes",
+          "mae": 18450.0011571101,
+          "rmse": 22078.118592137544,
+          "rmse_log": 0.11503692600163301,
+          "rows": 10,
+          "slice": "neighborhood"
+        },
+        {
+          "level": "Somerst",
+          "mae": 14036.036407298498,
+          "rmse": 18665.461587550566,
+          "rmse_log": 0.08395255600949578,
+          "rows": 18,
+          "slice": "neighborhood"
+        },
+        {
+          "level": "Other",
+          "mae": 8793.898837144898,
+          "rmse": 10332.62403260852,
+          "rmse_log": 0.06498529479838032,
+          "rows": 10,
+          "slice": "neighborhood"
+        },
+        {
+          "level": "NridgHt",
+          "mae": 15070.733300505826,
+          "rmse": 18584.84436942011,
+          "rmse_log": 0.06758157024532523,
+          "rows": 9,
+          "slice": "neighborhood"
+        },
+        {
+          "level": "NoRidge",
+          "mae": 16500.63429293258,
+          "rmse": 23233.10800025684,
+          "rmse_log": 0.07969728815974055,
+          "rows": 10,
+          "slice": "neighborhood"
+        },
+        {
+          "level": "SawyerW",
+          "mae": 13339.584848349201,
+          "rmse": 18071.299549777126,
+          "rmse_log": 0.13325856962347898,
+          "rows": 18,
+          "slice": "neighborhood"
+        },
+        {
+          "level": "Sawyer",
+          "mae": 12421.133298647226,
+          "rmse": 18194.012588441652,
+          "rmse_log": 0.1339357151824535,
+          "rows": 21,
+          "slice": "neighborhood"
+        },
+        {
+          "level": "BrkSide",
+          "mae": 5618.147476121279,
+          "rmse": 6747.313066628365,
+          "rmse_log": 0.062469240627108506,
+          "rows": 10,
+          "slice": "neighborhood"
+        },
+        {
+          "level": "OldTown",
+          "mae": 9807.113764874446,
+          "rmse": 14909.3291731508,
+          "rmse_log": 0.09485739192473706,
+          "rows": 24,
+          "slice": "neighborhood"
+        },
+        {
+          "level": "IDOTRR",
+          "mae": 12666.6740560241,
+          "rmse": 13357.272559226782,
+          "rmse_log": 0.15793090243528252,
+          "rows": 5,
+          "slice": "neighborhood"
+        },
+        {
+          "level": "ClearCr",
+          "mae": 18932.20180635703,
+          "rmse": 31382.271845627656,
+          "rmse_log": 0.1591798661007911,
+          "rows": 8,
+          "slice": "neighborhood"
+        },
+        {
+          "level": "SWISU",
+          "mae": 15069.63146476213,
+          "rmse": 20713.052107953947,
+          "rmse_log": 0.1453813552414953,
+          "rows": 10,
+          "slice": "neighborhood"
+        },
+        {
+          "level": "Edwards",
+          "mae": 8352.687805667236,
+          "rmse": 10746.091360571707,
+          "rmse_log": 0.08234201443411389,
+          "rows": 17,
+          "slice": "neighborhood"
+        },
+        {
+          "level": "CollgCr",
+          "mae": 11221.041473053905,
+          "rmse": 13359.679563561369,
+          "rmse_log": 0.0661120993696348,
+          "rows": 21,
+          "slice": "neighborhood"
+        },
+        {
+          "level": "Crawfor",
+          "mae": 21177.930852199916,
+          "rmse": 25102.749869761104,
+          "rmse_log": 0.09622037968553337,
+          "rows": 7,
+          "slice": "neighborhood"
+        },
+        {
+          "level": "Mitchel",
+          "mae": 7831.260885273942,
+          "rmse": 10836.76207573877,
+          "rmse_log": 0.06660334689025615,
+          "rows": 17,
+          "slice": "neighborhood"
+        },
+        {
+          "level": "Timber",
+          "mae": 15525.32245834424,
+          "rmse": 19912.432598279425,
+          "rmse_log": 0.08518051998787812,
+          "rows": 6,
+          "slice": "neighborhood"
+        },
+        {
+          "level": "MeadowV",
+          "mae": 7555.851115266907,
+          "rmse": 8987.755474556661,
+          "rmse_log": 0.10703032105453042,
+          "rows": 7,
+          "slice": "neighborhood"
+        },
+        {
+          "level": "31-60",
+          "mae": 11913.532209570189,
+          "rmse": 16960.785661406233,
+          "rmse_log": 0.10721047840892646,
+          "rows": 124,
+          "slice": "age_band"
+        },
+        {
+          "level": "11-30",
+          "mae": 14618.724265475817,
+          "rmse": 20759.8445963723,
+          "rmse_log": 0.0911586353235953,
+          "rows": 56,
+          "slice": "age_band"
+        },
+        {
+          "level": "0-10",
+          "mae": 13218.60117590182,
+          "rmse": 18121.291690597664,
+          "rmse_log": 0.07161916477058074,
+          "rows": 61,
+          "slice": "age_band"
+        },
+        {
+          "level": "60+",
+          "mae": 10297.509125971334,
+          "rmse": 14776.182528565541,
+          "rmse_log": 0.12303539983059883,
+          "rows": 60,
+          "slice": "age_band"
+        },
+        {
+          "level": "high",
+          "mae": 16507.7489765548,
+          "rmse": 22022.372395654613,
+          "rmse_log": 0.08762847790951296,
+          "rows": 100,
+          "slice": "price_tier"
+        },
+        {
+          "level": "low",
+          "mae": 9235.078875939344,
+          "rmse": 13244.357636936113,
+          "rmse_log": 0.11665435573914894,
+          "rows": 102,
+          "slice": "price_tier"
+        },
+        {
+          "level": "middle",
+          "mae": 11387.462920609556,
+          "rmse": 16375.030245647182,
+          "rmse_log": 0.09826041329535531,
+          "rows": 99,
+          "slice": "price_tier"
+        },
+        {
+          "level": "TA",
+          "mae": 10920.40130830122,
+          "rmse": 15822.830615948229,
+          "rmse_log": 0.1104224216787949,
+          "rows": 158,
+          "slice": "kitchen_qual"
+        },
+        {
+          "level": "Gd",
+          "mae": 13134.223125658224,
+          "rmse": 18298.60988556544,
+          "rmse_log": 0.08504634887003962,
+          "rows": 126,
+          "slice": "kitchen_qual"
+        },
+        {
+          "level": "Ex",
+          "mae": 29940.662398221422,
+          "rmse": 34384.044048753036,
+          "rmse_log": 0.09387753424887658,
+          "rows": 8,
+          "slice": "kitchen_qual"
+        },
+        {
+          "level": "Fa",
+          "mae": 8717.21889446544,
+          "rmse": 10003.49622452813,
+          "rmse_log": 0.10721016169198624,
+          "rows": 8,
+          "slice": "kitchen_qual"
+        }
+      ]
+    }
+  }
+}
