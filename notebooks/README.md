@@ -1,5 +1,21 @@
 # Student project case studies
 
+## This project's notebooks
+
+| Notebook | Question | Algorithms |
+| --- | --- | --- |
+| `01-price-linear-vs-nonlinear.ipynb` | How well do attributes predict price, and does nonlinearity help? | linear regression, ridge, kNN, decision tree, random forest, gradient boosting, neural network |
+| `02-premium-classification.ipynb` | Does a home sell above its neighborhood's median, and is the boundary linear? | logistic regression, SVMs, kNN, decision tree, random forest, gradient boosting |
+| `03-home-segments-pca-kmeans-dbscan.ipynb` | Are there stable kinds of homes, and which homes are unusual? | PCA, k-means, DBSCAN |
+| `04-final-test-and-upgrades.ipynb` | How do the frozen selections do on 2010 sales? | selected gradient boosting and logistic regression |
+
+Each one reads `configs/ames.toml` by default, which needs the downloaded data in
+`data/local/`. Set `DSM_CONFIG=configs/ames_fixture.toml` to run it on the
+invented CI fixture instead. `00-guided-case-study-template.ipynb` is the
+course's template.
+
+## Template guidance
+
 This directory holds the applied scientific narrative of the project. Begin by reading
 [`ASSIGNMENT.md`](../ASSIGNMENT.md), then duplicate
 `00-guided-case-study-template.ipynb` for each coherent investigation.

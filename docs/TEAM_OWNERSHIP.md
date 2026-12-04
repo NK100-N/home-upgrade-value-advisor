@@ -16,8 +16,10 @@ As a solo project, @NK100-N owns the shared core:
 - API, interface, and deployment;
 - operations.
 
-Pull requests go through branch protection and CI. Independent review is
-requested as the course specifies.
+Pull requests go through branch protection and CI. The course asks single
+authors to review their own work, so every pull request carries a self-review
+before it is merged. The review is a comment that records what was checked:
+the mathematics against the code, tests, leakage, and documentation.
 
 ## Individual vertical slices
 
@@ -34,9 +36,14 @@ requested as the course specifies.
 
 ## Integration and conflict history
 
-To be recorded as decisions arise. The first candidate is the choice of
-classification target (neighborhood premium vs. a fixed price threshold); see
-[`decisions/0001-project-scope.md`](decisions/0001-project-scope.md).
+- **Classification target.** Neighborhood premium was chosen over a fixed
+  price threshold, so that the classifier learns what separates homes *within*
+  an area. See [`decisions/0001-project-scope.md`](decisions/0001-project-scope.md).
+- **Price model.** The neural network had the best cross-validated mean, but
+  the contract's one-SD rule promoted gradient boosting (#28).
+- **Stacked pull requests.** Each algorithm built on the previous branch. A
+  speed fix to the tree split search (#18) was merged upward through the stack
+  rather than force-pushed.
 
 ## Maintenance responsibility
 
