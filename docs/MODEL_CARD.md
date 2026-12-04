@@ -28,7 +28,17 @@
   - Fold SDs for model choice.
   - Price interval: 5th and 95th percentiles of out-of-fold log residuals (−0.152, +0.149), with 90.0% coverage on held-out development sales.
   - Difference interval: 20 bootstrap refits.
-- **Final test:** the 2010 sales (301), opened once by `dsm-project final-test`. Results are in `reports/final_test.json` and notebook 04.
+- **Final test:** the 2010 sales (301), opened once on 2026-12-04 by `dsm-project final-test`, after the selection was committed on 2026-11-29. Results are in `reports/final_test.json` and notebook 04.
+
+## Final test (2010, opened once)
+
+| Model | Metric | 2010 value (95% bootstrap interval) | Baseline on 2010 |
+| --- | --- | --- | --- |
+| Gradient boosting (price) | RMSE / MAE | \$17,572 (15,296–19,853) / \$12,359 (10,996–13,870) | neighborhood median: \$47,186 / \$32,552 |
+| Logistic regression (premium) | balanced accuracy / ROC AUC / Brier | 0.866 (0.827–0.903) / 0.942 / 0.099 | base rate: 0.500 / 0.500 / 0.250 |
+| Advisor 90% price interval | coverage | 89.4% (5.3% below, 5.3% above) | – |
+
+The 2010 results fall within the cross-validated uncertainty, so there is no sign of selection overfitting. The largest 2010 misses repeat the development pattern: over-predictions of modest older homes, most likely in unrecorded poor condition. Upgrade figures for an individual home differ across reasonable models by a few thousand dollars (notebook 04). The advisor's bootstrap range does not show that between-model spread.
 
 ## Evaluation (cross-validated on 2006–2009)
 
